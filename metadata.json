@@ -1,0 +1,6 @@
+{
+  "name": "Tienda de Ropa",
+  "description": "Una tienda de ropa sencilla, elegante y moderna con catálogo de productos y carrito de compras.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
