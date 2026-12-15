@@ -1,5 +1,17 @@
-import React, { useState } from 'react';
-import { X, ShieldCheck, CheckCircle, CreditCard, Sparkles } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import {
+  X,
+  CheckCircle,
+  MessageCircle,
+  Truck,
+  Copy,
+  Check,
+  ExternalLink,
+  MapPin,
+  User,
+  Phone,
+  FileText,
+} from 'lucide-react';
 import { CartItem, ShippingDetails } from '../types';
 
 interface CheckoutModalProps {
@@ -9,438 +21,620 @@ interface CheckoutModalProps {
   onClearCart: () => void;
 }
 
+const WHATSAPP_NUMBER = '51954146357';
+
+const SHIPPING_AGENCIES = [
+  { id: 'Shalom', label: 'Shalom' },
+  { id: 'Olva Courier', label: 'Olva Courier' },
+  { id: 'Marvisur', label: 'Marvisur' },
+  { id: 'Flores', label: 'Flores' },
+  { id: 'Otra', label: 'Otra agencia' },
+] as const;
+
+function getTodayTicketCode(): string {
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yy = String(now.getFullYear()).slice(-2);
+  return `#BCM-${dd}-${mm}-${yy}`;
+}
+
 export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart }: CheckoutModalProps) {
   const [step, setStep] = useState<1 | 2>(1);
   const [formData, setFormData] = useState<ShippingDetails>({
     fullName: '',
-    email: '',
-    address: '',
-    city: '',
-    zipCode: '',
     phone: '',
-    cardNumber: '',
-    cardExpiry: '',
-    cardCvc: '',
+    shippingAgency: 'Shalom',
+    customAgency: '',
+    destination: '',
+    notes: '',
   });
 
   const [formErrors, setFormErrors] = useState<Partial<Record<keyof ShippingDetails, string>>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [orderNumber, setOrderNumber] = useState('');
+  const [ticketCode, setTicketCode] = useState<string>(() => getTodayTicketCode());
+  const [copiedMessage, setCopiedMessage] = useState(false);
+
+  const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const totalQty = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+  const shippingCost = subtotal >= 75 || subtotal === 0 ? 0 : 5.99;
+  const total = subtotal + shippingCost;
+
+  const agencyDisplay =
+    formData.shippingAgency === 'Otra'
+      ? formData.customAgency.trim() || 'Otra agencia'
+      : formData.shippingAgency;
+
+  const groupedOrders = useMemo(() => {
+    const shortColorMap: Record<string, string> = {
+      'Negro': 'Negro',
+      'Blanco Hueso': 'Blanco',
+      'Marrón Tierra': 'Marrón',
+      'Gris Pizarra': 'Gris',
+      'Beige Arena': 'Beige',
+      'Verde Oliva': 'Verde',
+    };
+
+    const colorOrder = ['Negro', 'Blanco', 'Marrón', 'Gris', 'Beige', 'Verde'];
+
+    const getShortColor = (colorName: string) =>
+      shortColorMap[colorName] || colorName.split(' ')[0] || colorName;
+
+    const groupedByColor = new Map<string, { colorClass: string; items: CartItem[] }>();
+    cartItems.forEach((item) => {
+      const shortColor = getShortColor(item.selectedColor.name);
+      const group = groupedByColor.get(shortColor) || {
+        colorClass: item.selectedColor.class,
+        items: [],
+      };
+      const sameSizeIdx = group.items.findIndex((i) => i.selectedSize === item.selectedSize);
+      if (sameSizeIdx > -1) {
+        group.items[sameSizeIdx] = {
+          ...group.items[sameSizeIdx],
+          quantity: group.items[sameSizeIdx].quantity + item.quantity,
+        };
+      } else {
+        group.items.push(item);
+      }
+      groupedByColor.set(shortColor, group);
+    });
+
+    const sortedColors = Array.from(groupedByColor.keys()).sort((a, b) => {
+      const idxA = colorOrder.indexOf(a);
+      const idxB = colorOrder.indexOf(b);
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return a.localeCompare(b);
+    });
+
+    return sortedColors.map((color) => {
+      const group = groupedByColor.get(color)!;
+      const sortedItems = group.items.slice().sort((a, b) => {
+        const numA = Number(a.selectedSize);
+        const numB = Number(b.selectedSize);
+        if (!Number.isNaN(numA) && !Number.isNaN(numB)) return numA - numB;
+        return a.selectedSize.localeCompare(b.selectedSize);
+      });
+      return {
+        color,
+        colorClass: group.colorClass,
+        items: sortedItems,
+      };
+    });
+  }, [cartItems]);
+
+  const whatsappMessage = useMemo(() => {
+    const colorHeartMap: Record<string, string> = {
+      'Negro': '🖤',
+      'Blanco': '🤍',
+      'Marrón': '🤎',
+      'Gris': '🩶',
+      'Beige': '🤍',
+      'Verde': '💚',
+    };
+
+    const productLines = groupedOrders
+      .map(({ color, items }) => {
+        const sizeLines = items
+          .map(
+            (item) =>
+              `  - ${item.quantity}x Talla ${item.selectedSize} – $${(
+                item.product.price * item.quantity
+              ).toFixed(2)}`
+          )
+          .join('\n');
+
+        const heartIcon = colorHeartMap[color] || '🤍';
+        return `${heartIcon} *${color}:*\n${sizeLines}`;
+      })
+      .join('\n');
+
+    const lines = [
+      `✨ *NUEVO PEDIDO ${ticketCode}* 👖📦`,
+      '',
+      '*📍 Datos de Envío:*',
+      `• *Cliente:* ${formData.fullName.trim() || 'Por confirmar'}`,
+      ...(formData.phone.trim() ? [`• *Celular:* ${formData.phone.trim()}`] : []),
+      `• *Agencia:* ${agencyDisplay}`,
+      `• *Destino:* ${formData.destination.trim() || 'Por confirmar'}`,
+      ...(formData.notes.trim() ? [`• *Referencia:* ${formData.notes.trim()}`] : []),
+      '',
+      '*🧵 Pantalones (Drill):*',
+      productLines,
+      '',
+      shippingCost === 0 ? '🚚 *Envío:* Gratis' : `🚚 *Envío por agencia:* $${shippingCost.toFixed(2)}`,
+      `💰 *Total a pagar:* $${total.toFixed(2)}`,
+    ];
+
+    return lines.join('\n');
+  }, [groupedOrders, ticketCode, formData.fullName, formData.phone, formData.destination, formData.notes, agencyDisplay, shippingCost, total]);
 
   if (!isOpen) return null;
 
-  const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-  const shippingCost = subtotal >= 75 ? 0 : 5.99;
-  const total = subtotal + shippingCost;
+  const whatsappUrl = `https://api.whatsapp.com/send/?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(whatsappMessage)}`;
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    
-    // Formatting for credit card or expiry dates
-    let formattedValue = value;
-    if (name === 'cardNumber') {
-      formattedValue = value.replace(/\s?/g, '').replace(/(\d{4})/g, '$1 ').trim().substring(0, 19);
-    } else if (name === 'cardExpiry') {
-      formattedValue = value.replace(/\//g, '').replace(/(\d{2})/g, '$1/').trim().substring(0, 5);
-      if (formattedValue.endsWith('/')) {
-        formattedValue = formattedValue.slice(0, -1);
-      }
-    } else if (name === 'cardCvc') {
-      formattedValue = value.replace(/\D/g, '').substring(0, 3);
-    } else if (name === 'phone') {
-      formattedValue = value.replace(/\D/g, '').substring(0, 10);
-    } else if (name === 'zipCode') {
-      formattedValue = value.replace(/\D/g, '').substring(0, 5);
-    }
+    const formattedValue = name === 'phone' ? value.replace(/[^\d+\s-]/g, '').slice(0, 15) : value;
 
     setFormData((prev) => ({ ...prev, [name]: formattedValue }));
-    // Clear error
     if (formErrors[name as keyof ShippingDetails]) {
       setFormErrors((prev) => ({ ...prev, [name]: '' }));
     }
   };
 
+  const handleSelectAgency = (agencyId: string) => {
+    setFormData((prev) => ({ ...prev, shippingAgency: agencyId }));
+    if (formErrors.shippingAgency || formErrors.customAgency) {
+      setFormErrors((prev) => ({ ...prev, shippingAgency: '', customAgency: '' }));
+    }
+  };
+
   const validateForm = () => {
     const errors: Partial<Record<keyof ShippingDetails, string>> = {};
-    if (!formData.fullName.trim()) errors.fullName = 'El nombre completo es obligatorio';
-    if (!formData.email.trim()) {
-      errors.email = 'El correo electrónico es obligatorio';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      errors.email = 'El formato del correo es inválido';
+    if (!formData.fullName.trim()) {
+      errors.fullName = 'Ingresa el nombre completo del destinatario';
     }
-    if (!formData.address.trim()) errors.address = 'La dirección es obligatoria';
-    if (!formData.city.trim()) errors.city = 'La ciudad es obligatoria';
-    if (!formData.zipCode.trim() || formData.zipCode.length < 5) {
-      errors.zipCode = 'Código postal inválido (5 dígitos)';
+    if (formData.shippingAgency === 'Otra' && !formData.customAgency.trim()) {
+      errors.customAgency = 'Especifica el nombre de la agencia de envío';
     }
-    if (!formData.phone.trim() || formData.phone.length < 8) {
-      errors.phone = 'Teléfono inválido (mínimo 8 dígitos)';
+    if (!formData.destination.trim()) {
+      errors.destination = 'Indica la sede de la agencia o destino de envío';
     }
-
-    // Payment fields
-    if (!formData.cardNumber?.trim() || formData.cardNumber.replace(/\s/g, '').length < 16) {
-      errors.cardNumber = 'Número de tarjeta inválido (16 dígitos)';
-    }
-    if (!formData.cardExpiry?.trim() || !/^\d{2}\/\d{2}$/.test(formData.cardExpiry)) {
-      errors.cardExpiry = 'Vencimiento inválido (MM/AA)';
-    }
-    if (!formData.cardCvc?.trim() || formData.cardCvc.length < 3) {
-      errors.cardCvc = 'CVC inválido (3 dígitos)';
+    if (formData.phone.trim() && formData.phone.replace(/\D/g, '').length < 7) {
+      errors.phone = 'Ingresa un número de celular válido';
     }
 
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleGenerateOrder = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
 
-    setIsSubmitting(true);
-    
-    // Simulate API call to process order
-    setTimeout(() => {
-      const generatedCode = `PEDIDO-${Math.floor(100000 + Math.random() * 900000)}`;
-      setOrderNumber(generatedCode);
-      setIsSubmitting(false);
-      setStep(2);
-    }, 1500);
+    setTicketCode(getTodayTicketCode());
+    setCopiedMessage(false);
+    setStep(2);
   };
 
-  const handleFinish = () => {
+  const handleCopyMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(whatsappMessage);
+      setCopiedMessage(true);
+      setTimeout(() => setCopiedMessage(false), 2500);
+    } catch {
+      setCopiedMessage(false);
+    }
+  };
+
+  const handleFinishAndClear = () => {
     onClearCart();
     setStep(1);
     setFormData({
       fullName: '',
-      email: '',
-      address: '',
-      city: '',
-      zipCode: '',
       phone: '',
-      cardNumber: '',
-      cardExpiry: '',
-      cardCvc: '',
+      shippingAgency: 'Shalom',
+      customAgency: '',
+      destination: '',
+      notes: '',
     });
+    setCopiedMessage(false);
     onClose();
   };
 
   return (
-    <div id="checkout-modal-overlay" className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6">
-      {/* Modal Container */}
-      <div 
+    <div
+      id="checkout-modal-overlay"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+      onClick={onClose}
+    >
+      <div
         id="checkout-modal-content"
-        className="bg-white rounded-3xl overflow-hidden w-full max-w-2xl shadow-2xl animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]"
+        className="bg-white rounded-3xl overflow-hidden w-full max-w-2xl shadow-2xl animate-in fade-in zoom-in-95 duration-200 flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="p-5 border-b border-zinc-100 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-zinc-950 flex items-center gap-2">
+        <div className="p-5 border-b border-zinc-100 flex items-center justify-between bg-white">
+          <div className="flex items-center gap-2.5">
             {step === 1 ? (
               <>
-                <CreditCard className="w-5 h-5 text-zinc-900" />
-                Finalizar Compra
+                <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <MessageCircle className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-zinc-950 leading-tight">
+                    Finalizar Pedido por WhatsApp
+                  </h2>
+                  <p className="text-[11px] text-zinc-500">
+                    Sin pagos con tarjeta · Coordinación directa con asesor BECAMS
+                  </p>
+                </div>
               </>
             ) : (
               <>
-                <Sparkles className="w-5 h-5 text-emerald-600" />
-                ¡Pedido Confirmado!
+                <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <CheckCircle className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-zinc-950 leading-tight">
+                    Ticket {ticketCode} Listo
+                  </h2>
+                  <p className="text-[11px] text-zinc-500">
+                    Envía este detalle a nuestro WhatsApp para confirmar tu despacho
+                  </p>
+                </div>
               </>
             )}
-          </h2>
-          {step === 1 && (
-            <button
-              id="btn-close-checkout"
-              type="button"
-              onClick={onClose}
-              className="p-1.5 text-zinc-400 hover:text-zinc-950 rounded-lg hover:bg-zinc-50 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
+          </div>
+
+          <button
+            id="btn-close-checkout"
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="p-1.5 text-zinc-400 hover:text-zinc-950 rounded-lg hover:bg-zinc-50 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
-        {/* Modal Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-6 sm:p-8">
-          {step === 1 ? (
-            <form id="checkout-form" onSubmit={handleSubmit} className="space-y-6">
-              {/* Resumen Simple Flotante */}
-              <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-100 flex justify-between items-center">
+        {/* Modal Body */}
+        <div className="flex-1 overflow-y-auto p-5 sm:p-7">
+          {cartItems.length === 0 ? (
+            <div className="text-center py-10 space-y-4">
+              <p className="text-sm font-semibold text-zinc-700">
+                No hay productos seleccionados en tu carrito.
+              </p>
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-5 py-2.5 rounded-xl bg-zinc-950 text-white text-xs font-bold"
+              >
+                Volver a la tienda
+              </button>
+            </div>
+          ) : step === 1 ? (
+            <form id="checkout-form" onSubmit={handleGenerateOrder} className="space-y-5">
+              {/* Order Summary Strip */}
+              <div className="p-4 bg-zinc-50 rounded-2xl border border-zinc-200/80 flex flex-wrap justify-between items-center gap-3">
                 <div>
-                  <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Productos en pedido</p>
-                  <p className="text-sm font-bold text-zinc-900">{cartItems.length} pantalones drill seleccionados</p>
+                  <p className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">
+                    Ticket del día · {ticketCode}
+                  </p>
+                  <p className="text-sm font-bold text-zinc-900 tabular-nums">
+                    {totalQty} {totalQty === 1 ? 'pantalón drill' : 'pantalones drill'} seleccionado{totalQty === 1 ? '' : 's'}
+                  </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Total a pagar</p>
-                  <p className="text-lg font-extrabold text-zinc-950">${total.toFixed(2)}</p>
+                  <p className="text-[11px] font-semibold text-zinc-500">
+                    {shippingCost === 0 ? 'Envío gratis incluido' : `Incluye $${shippingCost.toFixed(2)} de envío`}
+                  </p>
+                  <p className="text-lg font-extrabold text-[#641b1f] tabular-nums">
+                    Total: ${total.toFixed(2)}
+                  </p>
                 </div>
               </div>
 
-              {/* Sección 1: Datos Personales */}
+              {/* Section: Datos de Envío */}
               <div className="space-y-4">
-                <h3 className="text-xs font-extrabold text-zinc-400 uppercase tracking-widest border-b border-zinc-100 pb-1.5">
-                  1. Información de Envío
+                <h3 className="text-xs font-extrabold text-zinc-500 uppercase tracking-widest border-b border-zinc-100 pb-1.5">
+                  Datos de Envío
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Nombre Completo */}
+                  {/* Cliente */}
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1">Nombre Completo *</label>
-                    <input
-                      id="input-fullname"
-                      type="text"
-                      name="fullName"
-                      value={formData.fullName}
-                      onChange={handleInputChange}
-                      placeholder="Juan Pérez"
-                      className={`w-full px-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
-                        formErrors.fullName ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
-                      }`}
-                    />
+                    <label htmlFor="input-fullname" className="block text-xs font-semibold text-zinc-700 mb-1">
+                      Cliente (Nombre completo) *
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="input-fullname"
+                        type="text"
+                        name="fullName"
+                        value={formData.fullName}
+                        onChange={handleInputChange}
+                        placeholder="Ej. Juan Pérez"
+                        className={`w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
+                          formErrors.fullName ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
+                        }`}
+                      />
+                      <User className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
+                    </div>
                     {formErrors.fullName && <p className="text-red-500 text-[11px] mt-1">{formErrors.fullName}</p>}
                   </div>
 
-                  {/* Correo Electrónico */}
+                  {/* Celular / WhatsApp del cliente */}
                   <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1">Correo Electrónico *</label>
-                    <input
-                      id="input-email"
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      placeholder="juan@ejemplo.com"
-                      className={`w-full px-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
-                        formErrors.email ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
-                      }`}
-                    />
-                    {formErrors.email && <p className="text-red-500 text-[11px] mt-1">{formErrors.email}</p>}
-                  </div>
-                </div>
-
-                {/* Dirección Completa */}
-                <div>
-                  <label className="block text-xs font-semibold text-zinc-700 mb-1">Dirección de Entrega *</label>
-                  <input
-                    id="input-address"
-                    type="text"
-                    name="address"
-                    value={formData.address}
-                    onChange={handleInputChange}
-                    placeholder="Calle, Número, Depto, Colonia"
-                    className={`w-full px-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
-                      formErrors.address ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
-                    }`}
-                  />
-                  {formErrors.address && <p className="text-red-500 text-[11px] mt-1">{formErrors.address}</p>}
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  {/* Ciudad */}
-                  <div className="col-span-1">
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1">Ciudad *</label>
-                    <input
-                      id="input-city"
-                      type="text"
-                      name="city"
-                      value={formData.city}
-                      onChange={handleInputChange}
-                      placeholder="Madrid"
-                      className={`w-full px-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
-                        formErrors.city ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
-                      }`}
-                    />
-                    {formErrors.city && <p className="text-red-500 text-[11px] mt-1">{formErrors.city}</p>}
-                  </div>
-
-                  {/* Código Postal */}
-                  <div className="col-span-1">
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1">Código Postal *</label>
-                    <input
-                      id="input-zipcode"
-                      type="text"
-                      name="zipCode"
-                      value={formData.zipCode}
-                      onChange={handleInputChange}
-                      placeholder="28001"
-                      className={`w-full px-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
-                        formErrors.zipCode ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
-                      }`}
-                    />
-                    {formErrors.zipCode && <p className="text-red-500 text-[11px] mt-1">{formErrors.zipCode}</p>}
-                  </div>
-
-                  {/* Teléfono */}
-                  <div className="col-span-2 sm:col-span-1">
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1">Teléfono Móvil *</label>
-                    <input
-                      id="input-phone"
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      placeholder="612345678"
-                      className={`w-full px-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
-                        formErrors.phone ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
-                      }`}
-                    />
+                    <label htmlFor="input-phone" className="block text-xs font-semibold text-zinc-700 mb-1">
+                      Celular / WhatsApp (opcional)
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="input-phone"
+                        type="tel"
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder="Ej. 954146357"
+                        className={`w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
+                          formErrors.phone ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
+                        }`}
+                      />
+                      <Phone className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
+                    </div>
                     {formErrors.phone && <p className="text-red-500 text-[11px] mt-1">{formErrors.phone}</p>}
                   </div>
                 </div>
-              </div>
 
-              {/* Sección 2: Pago Simulado */}
-              <div className="space-y-4">
-                <h3 className="text-xs font-extrabold text-zinc-400 uppercase tracking-widest border-b border-zinc-100 pb-1.5">
-                  2. Información de Pago (Simulación)
-                </h3>
-
-                <div className="space-y-4 p-4 rounded-2xl bg-zinc-50 border border-zinc-150">
-                  {/* Número de Tarjeta */}
-                  <div>
-                    <label className="block text-xs font-semibold text-zinc-700 mb-1">Número de Tarjeta *</label>
-                    <div className="relative">
-                      <input
-                        id="input-card-number"
-                        type="text"
-                        name="cardNumber"
-                        value={formData.cardNumber}
-                        onChange={handleInputChange}
-                        placeholder="4000 1234 5678 9010"
-                        className={`w-full pl-11 pr-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
-                          formErrors.cardNumber ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
-                        }`}
-                      />
-                      <CreditCard className="w-5 h-5 text-zinc-400 absolute left-3.5 top-3" />
-                    </div>
-                    {formErrors.cardNumber && <p className="text-red-500 text-[11px] mt-1">{formErrors.cardNumber}</p>}
+                {/* Agencia de Envío */}
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-700 mb-2">
+                    Agencia de Envío *
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {SHIPPING_AGENCIES.map((agency) => {
+                      const isSelected = formData.shippingAgency === agency.id;
+                      return (
+                        <button
+                          key={agency.id}
+                          type="button"
+                          onClick={() => handleSelectAgency(agency.id)}
+                          className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-semibold transition-all text-left ${
+                            isSelected
+                              ? 'bg-zinc-950 border-zinc-950 text-white shadow-xs'
+                              : 'bg-white border-zinc-200 text-zinc-700 hover:border-zinc-400'
+                          }`}
+                        >
+                          <Truck className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-emerald-400' : 'text-zinc-400'}`} />
+                          <span>{agency.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    {/* Vencimiento */}
-                    <div>
-                      <label className="block text-xs font-semibold text-zinc-700 mb-1">Vencimiento *</label>
+                  {formData.shippingAgency === 'Otra' && (
+                    <div className="mt-2.5">
                       <input
-                        id="input-card-expiry"
+                        id="input-custom-agency"
                         type="text"
-                        name="cardExpiry"
-                        value={formData.cardExpiry}
+                        name="customAgency"
+                        value={formData.customAgency}
                         onChange={handleInputChange}
-                        placeholder="MM/AA"
+                        placeholder="Escribe el nombre de tu agencia de envío"
                         className={`w-full px-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
-                          formErrors.cardExpiry ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
+                          formErrors.customAgency ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
                         }`}
                       />
-                      {formErrors.cardExpiry && <p className="text-red-500 text-[11px] mt-1">{formErrors.cardExpiry}</p>}
+                      {formErrors.customAgency && (
+                        <p className="text-red-500 text-[11px] mt-1">{formErrors.customAgency}</p>
+                      )}
                     </div>
-
-                    {/* CVC */}
-                    <div>
-                      <label className="block text-xs font-semibold text-zinc-700 mb-1">CVC *</label>
-                      <input
-                        id="input-card-cvc"
-                        type="password"
-                        name="cardCvc"
-                        value={formData.cardCvc}
-                        onChange={handleInputChange}
-                        placeholder="123"
-                        className={`w-full px-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
-                          formErrors.cardCvc ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
-                        }`}
-                      />
-                      {formErrors.cardCvc && <p className="text-red-500 text-[11px] mt-1">{formErrors.cardCvc}</p>}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Botón de Envío */}
-              <div className="pt-4 flex flex-col gap-3">
-                <button
-                  id="btn-confirm-payment"
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full h-11 bg-zinc-950 hover:bg-zinc-800 text-white font-medium text-sm rounded-xl flex items-center justify-center gap-2 shadow-xs hover:shadow-md transition-all disabled:opacity-75 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  ) : (
-                    `Pagar y Registrar Pedido ($${total.toFixed(2)})`
                   )}
-                </button>
-                <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-400">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" /> Transacción encriptada y segura de prueba
                 </div>
+
+                {/* Destino / Sede */}
+                <div>
+                  <label htmlFor="input-destination" className="block text-xs font-semibold text-zinc-700 mb-1">
+                    Destino o Sede de Agencia *
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="input-destination"
+                      type="text"
+                      name="destination"
+                      value={formData.destination}
+                      onChange={handleInputChange}
+                      placeholder="Ej. Sede San Juan de Lurigancho / Arequipa Centro"
+                      className={`w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
+                        formErrors.destination ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
+                      }`}
+                    />
+                    <MapPin className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
+                  </div>
+                  {formErrors.destination && <p className="text-red-500 text-[11px] mt-1">{formErrors.destination}</p>}
+                </div>
+
+                {/* Nota adicional */}
+                <div>
+                  <label htmlFor="input-notes" className="block text-xs font-semibold text-zinc-700 mb-1">
+                    Referencia o nota adicional (opcional)
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="input-notes"
+                      type="text"
+                      name="notes"
+                      value={formData.notes}
+                      onChange={handleInputChange}
+                      placeholder="Ej. Recojo con DNI, horario de tarde, etc."
+                      className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-zinc-200 bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all"
+                    />
+                    <FileText className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Submit CTA */}
+              <div className="pt-1 flex flex-col gap-2.5">
+                <button
+                  id="btn-generate-whatsapp-order"
+                  type="submit"
+                  className="w-full h-12 bg-[#641b1f] hover:bg-[#501417] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
+                >
+                  <MessageCircle className="w-4.5 h-4.5" />
+                  Confirmar Datos y Continuar a WhatsApp
+                </button>
+                <p className="text-[11px] text-center text-zinc-500">
+                  No se realizará ningún cobro en línea. Coordinarás el pago y envío directamente por WhatsApp.
+                </p>
               </div>
             </form>
           ) : (
-            /* PASO 2: Confirmación Exitosa */
-            <div className="text-center py-6 sm:py-8 space-y-6 max-w-md mx-auto">
-              <div className="flex justify-center">
-                <div className="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center shadow-inner animate-bounce">
-                  <CheckCircle className="w-10 h-10" />
+            /* STEP 2: Ready to Send via WhatsApp */
+            <div className="space-y-5 py-2">
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+                <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                <div className="text-xs sm:text-sm text-emerald-950">
+                  <p className="font-bold">¡Tu ticket {ticketCode} está listo!</p>
+                  <p className="text-emerald-800 text-xs mt-0.5">
+                    Haz clic en el botón verde para abrir WhatsApp con todo el detalle de tu pedido cargado y enviarlo a nuestro equipo.
+                  </p>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <h3 className="text-xl sm:text-2xl font-bold text-zinc-950">¡Gracias por tu compra en BECAMS!</h3>
-                <p className="text-sm text-zinc-500">
-                  Tu pedido ha sido procesado de forma simulada exitosamente.
-                </p>
-              </div>
-
-              {/* Detalles del ticket de compra */}
-              <div className="p-5 bg-zinc-50 rounded-2xl border border-zinc-150 text-left space-y-3">
-                <div className="flex justify-between items-center pb-2.5 border-b border-zinc-200 text-xs">
-                  <span className="text-zinc-500 font-semibold">Código de Pedido:</span>
-                  <span className="font-extrabold text-zinc-900">{orderNumber}</span>
+              {/* Clean Visual Order Receipt Card */}
+              <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 sm:p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-zinc-200 pb-2.5">
+                  <div>
+                    <span className="text-xs font-bold text-zinc-950 block">Resumen del Pedido {ticketCode}</span>
+                    <span className="text-[11px] text-zinc-500">Se enviará organizado a nuestro WhatsApp</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyMessage}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-zinc-200 hover:border-zinc-400 text-[11px] font-semibold text-zinc-700 transition-colors"
+                  >
+                    {copiedMessage ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        ¡Copiado!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copiar detalle
+                      </>
+                    )}
+                  </button>
                 </div>
-                
-                <div className="space-y-1.5 max-h-[120px] overflow-y-auto">
-                  {cartItems.map((item, index) => (
-                    <div key={index} className="flex justify-between text-xs text-zinc-600">
-                      <span className="line-clamp-1">{item.quantity}x {item.product.name} ({item.selectedSize})</span>
-                      <span className="font-medium text-zinc-800">${(item.product.price * item.quantity).toFixed(2)}</span>
+
+                {/* Shipping Details Grid */}
+                <div className="bg-white rounded-xl border border-zinc-200/80 p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div>
+                    <span className="text-zinc-400 block text-[11px]">Cliente</span>
+                    <span className="font-semibold text-zinc-900">{formData.fullName}</span>
+                  </div>
+                  <div>
+                    <span className="text-zinc-400 block text-[11px]">Agencia de envío</span>
+                    <span className="font-semibold text-zinc-900">{agencyDisplay}</span>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="text-zinc-400 block text-[11px]">Destino / Sede</span>
+                    <span className="font-semibold text-zinc-900">{formData.destination}</span>
+                  </div>
+                  {formData.phone.trim() && (
+                    <div>
+                      <span className="text-zinc-400 block text-[11px]">Celular</span>
+                      <span className="font-semibold text-zinc-900">{formData.phone}</span>
                     </div>
-                  ))}
+                  )}
+                  {formData.notes.trim() && (
+                    <div>
+                      <span className="text-zinc-400 block text-[11px]">Referencia</span>
+                      <span className="font-semibold text-zinc-900">{formData.notes}</span>
+                    </div>
+                  )}
                 </div>
 
-                <div className="h-px bg-zinc-200 my-2"></div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-xs text-zinc-500">
-                    <span>Destinatario:</span>
-                    <span className="font-medium text-zinc-800">{formData.fullName}</span>
+                {/* Grouped Items List */}
+                <div className="bg-white rounded-xl border border-zinc-200/80 p-3.5 space-y-3">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                    Pantalones Drill seleccionados
+                  </p>
+                  <div className="space-y-3 divide-y divide-zinc-100">
+                    {groupedOrders.map(({ color, colorClass, items }) => (
+                      <div key={color} className="pt-2.5 first:pt-0 space-y-1.5">
+                        <div className="flex items-center gap-2">
+                          <span className={`w-3 h-3 rounded-full shrink-0 ${colorClass}`} />
+                          <span className="text-xs font-bold text-zinc-900">{color}</span>
+                        </div>
+                        <div className="pl-5 space-y-1">
+                          {items.map((item) => (
+                            <div
+                              key={`${color}-${item.selectedSize}`}
+                              className="flex items-center justify-between text-xs text-zinc-600 tabular-nums"
+                            >
+                              <span>
+                                {item.quantity}x Talla <strong className="text-zinc-900">{item.selectedSize}</strong>
+                              </span>
+                              <span className="font-semibold text-zinc-900">
+                                ${(item.product.price * item.quantity).toFixed(2)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="flex justify-between text-xs text-zinc-500">
-                    <span>Dirección:</span>
-                    <span className="font-medium text-zinc-800 line-clamp-1">{formData.address}, {formData.city}</span>
-                  </div>
-                  <div className="flex justify-between text-xs text-zinc-500">
-                    <span>Correo electrónico:</span>
-                    <span className="font-medium text-zinc-800">{formData.email}</span>
-                  </div>
-                </div>
 
-                <div className="h-px bg-zinc-200 my-2"></div>
-
-                <div className="flex justify-between text-sm font-extrabold text-zinc-950">
-                  <span>Total Pagado:</span>
-                  <span>${total.toFixed(2)}</span>
+                  <div className="pt-2.5 border-t border-zinc-200 space-y-1 text-xs tabular-nums">
+                    <div className="flex justify-between text-zinc-500">
+                      <span>Envío por agencia</span>
+                      <span className={shippingCost === 0 ? 'text-emerald-700 font-semibold' : 'text-zinc-800 font-medium'}>
+                        {shippingCost === 0 ? 'Gratis' : `$${shippingCost.toFixed(2)}`}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm font-extrabold text-[#641b1f] pt-1">
+                      <span>Total a pagar</span>
+                      <span>${total.toFixed(2)}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <button
-                  id="btn-finish-checkout"
-                  type="button"
-                  onClick={handleFinish}
-                  className="w-full h-11 bg-zinc-950 hover:bg-zinc-800 text-white font-medium text-sm rounded-xl shadow-xs hover:shadow-md transition-all"
+              {/* Primary WhatsApp Anchor + Secondary Actions */}
+              <div className="space-y-2.5">
+                <a
+                  id="btn-send-whatsapp"
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-12 bg-[#25D366] hover:bg-[#1fb857] text-zinc-950 font-extrabold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors"
                 >
-                  Volver al Catálogo
-                </button>
-                <p className="text-[11px] text-zinc-400">
-                  Recibirás las notificaciones de envío falsas en tu bandeja pronto.
-                </p>
+                  <MessageCircle className="w-5 h-5" />
+                  Enviar Pedido por WhatsApp
+                  <ExternalLink className="w-4 h-4" />
+                </a>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="h-10 rounded-xl border border-zinc-200 hover:border-zinc-400 bg-white text-zinc-700 text-xs font-semibold transition-colors"
+                  >
+                    Editar datos de envío
+                  </button>
+                  <button
+                    id="btn-finish-checkout"
+                    type="button"
+                    onClick={handleFinishAndClear}
+                    className="h-10 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold transition-colors"
+                  >
+                    Finalizar y vaciar carrito
+                  </button>
+                </div>
               </div>
             </div>
           )}

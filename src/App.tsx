@@ -19,7 +19,7 @@ import { PRODUCTS, CATEGORIES, INITIAL_REVIEWS } from './data';
 import { Product, CartItem, Category, ProductReview } from './types';
 import ProductCard from './components/ProductCard';
 import ProductDetailPage from './components/ProductDetailPage';
-import CartDrawer, { getCartItemKey } from './components/CartDrawer';
+import CartDrawer, { getCartItemKey, sortCartItems } from './components/CartDrawer';
 import CheckoutModal from './components/CheckoutModal';
 
 export default function App() {
@@ -29,6 +29,7 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [unselectedKeys, setUnselectedKeys] = useState<string[]>([]);
+  const [lastAddedInfo, setLastAddedInfo] = useState<{ key: string; timestamp: number } | null>(null);
 
   // Filters & Sorting
   const [activeCategory, setActiveCategory] = useState<Category>('Todos');
@@ -52,7 +53,7 @@ export default function App() {
     const savedCart = localStorage.getItem('becams_cart');
     if (savedCart) {
       try {
-        setCartItems(JSON.parse(savedCart));
+        setCartItems(sortCartItems(JSON.parse(savedCart)));
       } catch (e) {
         console.error('Error loading cart from localStorage', e);
       }
@@ -100,8 +101,9 @@ export default function App() {
   }, []);
 
   const saveCartToLocalStorage = (newCart: CartItem[]) => {
-    setCartItems(newCart);
-    localStorage.setItem('becams_cart', JSON.stringify(newCart));
+    const sorted = sortCartItems(newCart);
+    setCartItems(sorted);
+    localStorage.setItem('becams_cart', JSON.stringify(sorted));
   };
 
   const handleToggleFavorite = (productId: string) => {
@@ -137,11 +139,15 @@ export default function App() {
 
     if (existingIndex > -1) {
       const updatedCart = [...cartItems];
-      updatedCart[existingIndex].quantity += quantity;
+      updatedCart[existingIndex] = {
+        ...updatedCart[existingIndex],
+        quantity: updatedCart[existingIndex].quantity + quantity,
+      };
       saveCartToLocalStorage(updatedCart);
     } else {
       saveCartToLocalStorage([...cartItems, newItem]);
     }
+    return itemKey;
   };
 
   const handleAddToCart = (
@@ -150,7 +156,8 @@ export default function App() {
     color: { name: string; class: string },
     quantity = 1
   ) => {
-    addItemToCartState(product, size, color, quantity);
+    const addedKey = addItemToCartState(product, size, color, quantity);
+    setLastAddedInfo({ key: addedKey, timestamp: Date.now() });
     setIsCartOpen(true);
   };
 
@@ -325,7 +332,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleBackToCatalog}
-            className="shrink-0 font-display text-xl sm:text-[26px] font-bold tracking-[0.28em] text-zinc-950 uppercase select-none hover:opacity-80 transition-opacity"
+            className="shrink-0 font-display text-xl sm:text-[26px] font-semibold tracking-[0.34em] text-zinc-950 uppercase select-none hover:opacity-80 transition-opacity"
           >
             BECAMS
           </button>
@@ -482,7 +489,7 @@ export default function App() {
                 Colección Tela Drill 2026
               </span>
               
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+              <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight">
                 Pantalones BECAMS en Tela Drill Premium
               </h1>
               
@@ -514,21 +521,57 @@ export default function App() {
 
             {/* Hero Image Collage or visual anchor */}
             <div className="hidden lg:grid grid-cols-12 gap-4 items-center">
-              <div className="col-span-7 rounded-3xl overflow-hidden aspect-[4/5] bg-zinc-800 shadow-2xl relative group">
+              <button
+                id="hero-product-green"
+                type="button"
+                onClick={() => {
+                  const greenPant = PRODUCTS.find(p => p.id === 'prod-6') || PRODUCTS[0];
+                  handleViewDetails(greenPant);
+                }}
+                aria-label="Ver y comprar Pantalón Drill BECAMS Verde Oliva"
+                className="col-span-7 rounded-3xl overflow-hidden aspect-[4/5] bg-zinc-800 shadow-2xl relative group cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-white/80"
+              >
                 <img
                   src="/assets/aistudio/Screenshot_2026-12-03-11-22-53-544_com.zhiliaoapp.musically_685e901b.jpg"
                   alt="Pantalón BECAMS en tela drill verde oliva"
                   className="w-full h-full object-cover object-[47%_48%] scale-[1.08] group-hover:scale-[1.12] transition-transform duration-700"
                 />
-              </div>
+                <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-white">Drill Verde Oliva</p>
+                    <p className="text-[11px] text-zinc-200 tabular-nums">$51.99</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white text-zinc-950 text-[11px] font-bold">
+                    Comprar <ArrowRight className="w-3 h-3" />
+                  </span>
+                </div>
+              </button>
               <div className="col-span-5 space-y-4">
-                <div className="rounded-2xl overflow-hidden aspect-square bg-zinc-800 shadow-xl relative group">
+                <button
+                  id="hero-product-beige"
+                  type="button"
+                  onClick={() => {
+                    const beigePant = PRODUCTS.find(p => p.id === 'prod-5') || PRODUCTS[0];
+                    handleViewDetails(beigePant);
+                  }}
+                  aria-label="Ver y comprar Pantalón Drill BECAMS Beige Arena"
+                  className="w-full block rounded-2xl overflow-hidden aspect-square bg-zinc-800 shadow-xl relative group cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-white/80"
+                >
                   <img
                     src="/assets/aistudio/1796317214479_d87a45db.jpg"
                     alt="Pantalón Drill BECAMS Beige Arena"
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                   />
-                </div>
+                  <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-bold text-white">Drill Beige Arena</p>
+                      <p className="text-[11px] text-zinc-200 tabular-nums">$49.99</p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-zinc-950 text-[11px] font-bold">
+                      Ver <ArrowRight className="w-3 h-3" />
+                    </span>
+                  </div>
+                </button>
                 <div className="rounded-2xl overflow-hidden aspect-[4/3] bg-zinc-900/75 backdrop-blur-md shadow-xl p-6 border border-white/10 flex flex-col justify-between">
                   <div className="flex items-center gap-1.5 text-amber-400">
                     {[1, 2, 3, 4, 5].map((i) => (
@@ -758,7 +801,7 @@ export default function App() {
           
           {/* Col 1: Brand block */}
           <div className="space-y-4">
-            <span className="font-display text-lg font-bold tracking-[0.25em] text-zinc-950 uppercase block">
+            <span className="font-display text-lg font-semibold tracking-[0.3em] text-zinc-950 uppercase block">
               BECAMS
             </span>
             <p className="text-xs text-zinc-500 leading-relaxed max-w-xs">
@@ -775,6 +818,7 @@ export default function App() {
               <li><button type="button" onClick={() => { handleBackToCatalog(); setActiveCategory('Pantalones Drill'); setSearchQuery('Marrón'); }} className="hover:text-zinc-900 transition-colors">Drill Marrón Tierra</button></li>
               <li><button type="button" onClick={() => { handleBackToCatalog(); setActiveCategory('Pantalones Drill'); setSearchQuery('Gris'); }} className="hover:text-zinc-900 transition-colors">Drill Gris Pizarra</button></li>
               <li><button type="button" onClick={() => { handleBackToCatalog(); setActiveCategory('Pantalones Drill'); setSearchQuery('Beige'); }} className="hover:text-zinc-900 transition-colors">Drill Beige Arena</button></li>
+              <li><button type="button" onClick={() => { handleBackToCatalog(); setActiveCategory('Pantalones Drill'); setSearchQuery('Verde'); }} className="hover:text-zinc-900 transition-colors">Drill Verde Oliva</button></li>
             </ul>
           </div>
 
@@ -782,7 +826,7 @@ export default function App() {
           <div className="space-y-3">
             <h4 className="text-xs font-extrabold text-zinc-800 uppercase tracking-widest">Servicio al Cliente</h4>
             <ul className="space-y-2 text-xs text-zinc-500">
-              <li><a href="#catalog-section" className="hover:text-zinc-900 transition-colors">Guía de Tallas Drill (30 - 36)</a></li>
+              <li><a href="#catalog-section" className="hover:text-zinc-900 transition-colors">Guía de Tallas Drill (28 - 36)</a></li>
               <li><a href="#catalog-section" className="hover:text-zinc-900 transition-colors">Cuidado de la Tela Drill</a></li>
               <li><a href="#catalog-section" className="hover:text-zinc-900 transition-colors">Cambios y Devoluciones</a></li>
               <li><a href="#catalog-section" className="hover:text-zinc-900 transition-colors">Envíos y Seguimiento</a></li>
@@ -797,7 +841,7 @@ export default function App() {
               <span className="font-semibold text-zinc-900">contacto@becams.com</span>
             </p>
             <p className="text-xs text-zinc-400">
-              Demo educativa. Los pagos son de prueba y no se procesan envíos reales.
+              Pedidos coordinados directamente por WhatsApp con envío por agencia a todo el país.
             </p>
           </div>
 
@@ -821,6 +865,7 @@ export default function App() {
         onClose={() => setIsCartOpen(false)}
         cartItems={cartItems}
         unselectedKeys={unselectedKeys}
+        lastAddedInfo={lastAddedInfo}
         onToggleSelectItem={handleToggleSelectCartItem}
         onToggleSelectAll={handleToggleSelectAllCart}
         onUpdateQuantity={handleUpdateQuantity}

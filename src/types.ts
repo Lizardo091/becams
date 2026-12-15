@@ -23,14 +23,11 @@ export interface CartItem {
 
 export interface ShippingDetails {
   fullName: string;
-  email: string;
-  address: string;
-  city: string;
-  zipCode: string;
   phone: string;
-  cardNumber?: string;
-  cardExpiry?: string;
-  cardCvc?: string;
+  shippingAgency: string;
+  customAgency: string;
+  destination: string;
+  notes: string;
 }
 
 export interface ProductReview {

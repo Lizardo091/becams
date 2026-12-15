@@ -34,6 +34,7 @@ interface ProductDetailPageProps {
 }
 
 const SIZE_GUIDE = [
+  { size: '28', waist: '71 – 74 cm', hip: '89 – 92 cm', length: '100 cm' },
   { size: '30', waist: '76 – 79 cm', hip: '94 – 97 cm', length: '101 cm' },
   { size: '32', waist: '81 – 84 cm', hip: '99 – 102 cm', length: '103 cm' },
   { size: '34', waist: '86 – 89 cm', hip: '104 – 107 cm', length: '105 cm' },
@@ -54,7 +55,7 @@ export default function ProductDetailPage({
   onAddReview,
   onToggleHelpful,
 }: ProductDetailPageProps) {
-  const [selectedSize, setSelectedSize] = useState<string>(product.sizes[0] || '30');
+  const [selectedSize, setSelectedSize] = useState<string>(product.sizes[0] || '28');
   const [selectedColor, setSelectedColor] = useState<{ name: string; class: string }>(
     product.colors[0] || { name: 'Negro', class: 'bg-zinc-900' }
   );
@@ -75,16 +76,16 @@ export default function ProductDetailPage({
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [newTitle, setNewTitle] = useState<string>('');
   const [newComment, setNewComment] = useState<string>('');
-  const [newSize, setNewSize] = useState<string>(product.sizes[0] || '30');
+  const [newSize, setNewSize] = useState<string>(product.sizes[0] || '28');
   const [newFit, setNewFit] = useState<'Ajustado' | 'Fiel a la talla' | 'Holgado'>('Fiel a la talla');
 
   // Reset product selections when switching garments
   useEffect(() => {
-    setSelectedSize(product.sizes[0] || '30');
+    setSelectedSize(product.sizes[0] || '28');
     setSelectedColor(product.colors[0] || { name: 'Negro', class: 'bg-zinc-900' });
     setQuantity(1);
     setAddedMessage(false);
-    setNewSize(product.sizes[0] || '30');
+    setNewSize(product.sizes[0] || '28');
     setRatingFilter('all');
     setShowReviewForm(false);
     setReviewSubmitted(false);
@@ -908,7 +909,7 @@ export default function ProductDetailPage({
         {/* Other BECAMS Drill Colors */}
         <section className="mt-16 pt-10 border-t border-zinc-100 pb-8">
           <h3 className="text-lg font-bold text-zinc-950 mb-6">Otros colores en Tela Drill BECAMS</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {otherProducts.map((item) => (
               <button
                 key={item.id}

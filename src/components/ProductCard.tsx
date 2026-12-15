@@ -24,6 +24,8 @@ export default function ProductCard({ product, onViewDetails, onAddToCart, isFav
         return 'bg-zinc-50 text-zinc-600 border-zinc-200';
       case 'oferta':
         return 'bg-rose-50 text-rose-700 border-rose-200';
+      case 'exclusivo':
+        return 'bg-lime-50 text-lime-800 border-lime-200';
       default:
         return 'bg-gray-50 text-gray-600 border-gray-200';
     }

@@ -10,7 +10,7 @@ export const PRODUCTS: Product[] = [
     price: 49.99,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317278244_509211d0.jpg',
-    sizes: ['30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36'],
     colors: [
       { name: 'Negro', class: 'bg-zinc-900 border border-zinc-800' }
     ],
@@ -25,7 +25,7 @@ export const PRODUCTS: Product[] = [
     price: 49.99,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317267898_20ca91e7.jpg',
-    sizes: ['30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36'],
     colors: [
       { name: 'Blanco Hueso', class: 'bg-[#ebe6dc] border border-zinc-300' }
     ],
@@ -40,7 +40,7 @@ export const PRODUCTS: Product[] = [
     price: 52.99,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317255705_1480293a.jpg',
-    sizes: ['30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36'],
     colors: [
       { name: 'Marrón Tierra', class: 'bg-[#6b5344] border border-amber-950' }
     ],
@@ -55,7 +55,7 @@ export const PRODUCTS: Product[] = [
     price: 49.99,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317247553_6055d363.jpg',
-    sizes: ['30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36'],
     colors: [
       { name: 'Gris Pizarra', class: 'bg-[#5c6166] border border-zinc-600' }
     ],
@@ -70,13 +70,28 @@ export const PRODUCTS: Product[] = [
     price: 49.99,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317214479_d87a45db.jpg',
-    sizes: ['30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36'],
     colors: [
       { name: 'Beige Arena', class: 'bg-[#c5b39b] border border-zinc-300' }
     ],
     rating: 4.9,
     reviewsCount: 112,
     tag: 'Oferta'
+  },
+  {
+    id: 'prod-6',
+    name: 'Pantalón Drill BECAMS Verde Oliva',
+    description: 'Pantalón en tela drill color verde oliva militar, algodón de alto gramaje con corte recto clásico y costuras reforzadas para uso diario.',
+    price: 51.99,
+    category: 'Pantalones Drill',
+    image: '/assets/aistudio/Screenshot_2026-12-03-11-22-53-544_com.zhiliaoapp.musically_685e901b.jpg',
+    sizes: ['28', '30', '32', '34', '36'],
+    colors: [
+      { name: 'Verde Oliva', class: 'bg-[#5c6848] border border-zinc-700' }
+    ],
+    rating: 4.9,
+    reviewsCount: 89,
+    tag: 'Exclusivo'
   }
 ];
 
@@ -234,5 +249,33 @@ export const INITIAL_REVIEWS: ProductReview[] = [
     fit: 'Fiel a la talla',
     verified: true,
     helpfulCount: 8
+  },
+  {
+    id: 'rev-12',
+    productId: 'prod-6',
+    author: 'Renato Herrera',
+    rating: 5,
+    title: 'El verde oliva tiene un tono espectacular',
+    comment: 'Lo vi primero en la portada y lo pedí en talla 32. El color verde oliva es exacto, elegante y la tela drill mantiene su forma todo el día.',
+    date: '12 dic 2026',
+    sizePurchased: '32',
+    colorPurchased: 'Verde Oliva',
+    fit: 'Fiel a la talla',
+    verified: true,
+    helpfulCount: 15
+  },
+  {
+    id: 'rev-13',
+    productId: 'prod-6',
+    author: 'Joaquín Morales',
+    rating: 5,
+    title: 'Excelente resistencia y corte limpio',
+    comment: 'Muy buena confección en los bolsillos traseros y pretina firme. Queda perfecto con polos blancos o negros.',
+    date: '05 dic 2026',
+    sizePurchased: '30',
+    colorPurchased: 'Verde Oliva',
+    fit: 'Fiel a la talla',
+    verified: true,
+    helpfulCount: 6
   }
 ];
