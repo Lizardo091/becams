@@ -17,6 +17,7 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 import { Product, ProductReview } from '../types';
+import { FREE_SHIPPING_THRESHOLD, formatPEN, getSizePricing } from '../data';
 
 interface ProductDetailPageProps {
   product: Product;
@@ -39,6 +40,7 @@ const SIZE_GUIDE = [
   { size: '32', waist: '81 – 84 cm', hip: '99 – 102 cm', length: '103 cm' },
   { size: '34', waist: '86 – 89 cm', hip: '104 – 107 cm', length: '105 cm' },
   { size: '36', waist: '91 – 95 cm', hip: '109 – 113 cm', length: '106 cm' },
+  { size: '38', waist: '96 – 100 cm', hip: '114 – 118 cm', length: '107 cm' },
 ];
 
 export default function ProductDetailPage({
@@ -345,22 +347,41 @@ export default function ProductDetailPage({
               </div>
             </div>
 
-            {/* Price & Shipping Strip */}
-            <div className="space-y-3 pb-5 border-b border-zinc-100">
-              <div className="flex items-baseline gap-3">
-                <span className="text-3xl font-extrabold text-zinc-950 tabular-nums">
-                  ${product.price.toFixed(2)}
-                </span>
-                <span className="text-xs font-medium text-zinc-500">IVA incluido</span>
-              </div>
+            {/* Price & Shipping Strip (Dynamic by Size + Campaña Navideña) */}
+            {(() => {
+              const { price: currentPrice, originalPrice: currentOriginalPrice, discountPercent } = getSizePricing(selectedSize);
+              return (
+                <div className="space-y-3 pb-5 border-b border-zinc-100">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#641b1f] text-white text-[11px] font-bold tracking-wide">
+                      Campaña Navideña -{discountPercent}%
+                    </span>
+                    <span className="text-xs font-medium text-zinc-500">
+                      Moneda Peruana (PEN) · Talla {selectedSize}
+                    </span>
+                  </div>
 
-              <div className="flex items-center gap-2.5 bg-zinc-100 border border-zinc-200/70 rounded-xl px-3.5 py-2.5 text-xs text-zinc-700">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>
-                  <strong className="font-semibold text-zinc-900">Envío gratis</strong> en pedidos desde $75 — agrega 2 pantalones drill y obtén envío sin coste.
-                </span>
-              </div>
-            </div>
+                  <div className="flex items-baseline gap-3 tabular-nums">
+                    <span className="text-3xl font-extrabold text-[#641b1f]">
+                      {formatPEN(currentPrice)}
+                    </span>
+                    <span className="text-base font-semibold text-zinc-400 line-through">
+                      {formatPEN(currentOriginalPrice)}
+                    </span>
+                    <span className="text-xs font-semibold text-emerald-700">
+                      Ahorras {formatPEN(currentOriginalPrice - currentPrice)}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 bg-zinc-100 border border-zinc-200/70 rounded-xl px-3.5 py-2.5 text-xs text-zinc-700">
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>
+                      <strong className="font-semibold text-zinc-900">Envío gratis</strong> en pedidos desde S/ {FREE_SHIPPING_THRESHOLD} — agrega 3 pantalones drill y obtén envío sin coste.
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Description */}
             <p className="text-sm text-zinc-600 leading-relaxed">
@@ -431,6 +452,10 @@ export default function ProductDetailPage({
                 ))}
               </div>
 
+              <p className="mt-2 text-[11px] text-zinc-500 tabular-nums">
+                Oferta Navideña: Tallas 28–34 a <strong className="text-zinc-800">S/ 35.00</strong> <span className="line-through text-zinc-400">S/ 40.00</span> · Tallas 36–38 a <strong className="text-zinc-800">S/ 38.00</strong> <span className="line-through text-zinc-400">S/ 50.00</span>
+              </p>
+
               {showSizeGuide && (
                 <div className="mt-3 p-4 rounded-xl bg-zinc-50 border border-zinc-200 text-xs">
                   <p className="font-bold text-zinc-900 mb-2">Medidas Pantalón Drill BECAMS (cm)</p>
@@ -494,7 +519,7 @@ export default function ProductDetailPage({
                   className="flex-1 h-12 bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all tabular-nums"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  Agregar al carrito — ${(product.price * quantity).toFixed(2)}
+                  Agregar al carrito — {formatPEN(getSizePricing(selectedSize).price * quantity)}
                 </button>
               </div>
 
@@ -520,15 +545,15 @@ export default function ProductDetailPage({
               <div className="flex items-start gap-3">
                 <Truck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-zinc-900">Envío gratis desde $75</p>
-                  <p className="text-zinc-500">Entrega estimada en 2 a 4 días hábiles con seguimiento.</p>
+                  <p className="font-semibold text-zinc-900">Envío gratis desde S/ {FREE_SHIPPING_THRESHOLD}</p>
+                  <p className="text-zinc-500">Despacho rápido por agencia (Shalom, Olva, Marvisur, Flores).</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-zinc-900">Pagos seguros · Privacidad protegida</p>
-                  <p className="text-zinc-500">Compra protegida y confección garantizada BECAMS.</p>
+                  <p className="font-semibold text-zinc-900">Pedido directo por WhatsApp · Compra segura</p>
+                  <p className="text-zinc-500">Coordinación personalizada y confección garantizada BECAMS.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -927,7 +952,10 @@ export default function ProductDetailPage({
                 </div>
                 <div className="p-3">
                   <p className="text-xs font-semibold text-zinc-900 line-clamp-1">{item.name}</p>
-                  <p className="text-xs font-bold text-zinc-700 mt-1 tabular-nums">${item.price.toFixed(2)}</p>
+                  <div className="flex items-baseline gap-1.5 mt-1 tabular-nums">
+                    <p className="text-xs font-bold text-[#641b1f]">{formatPEN(getSizePricing('28').price)}</p>
+                    <p className="text-[11px] text-zinc-400 line-through">{formatPEN(getSizePricing('28').originalPrice)}</p>
+                  </div>
                 </div>
               </button>
             ))}

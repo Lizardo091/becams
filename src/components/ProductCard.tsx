@@ -1,6 +1,7 @@
 import React from 'react';
 import { Star, ShoppingBag, Eye, Heart } from 'lucide-react';
 import { Product } from '../types';
+import { formatPEN, getSizePricing } from '../data';
 
 interface ProductCardProps {
   key?: string;
@@ -54,12 +55,17 @@ export default function ProductCard({ product, onViewDetails, onAddToCart, isFav
           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
         />
         
-        {/* Floating Tag */}
-        {product.tag && (
-          <span className={`absolute top-3 left-3 px-2.5 py-1 text-xs font-medium rounded-full border ${getTagColor(product.tag)}`}>
-            {product.tag}
+        {/* Floating Tag + Christmas Sale Badge */}
+        <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 pr-10">
+          {product.tag && (
+            <span className={`px-2.5 py-1 text-xs font-medium rounded-full border ${getTagColor(product.tag)}`}>
+              {product.tag}
+            </span>
+          )}
+          <span className="px-2.5 py-1 text-[11px] font-bold rounded-full bg-[#641b1f] text-white shadow-xs">
+            Navidad
           </span>
-        )}
+        </div>
 
         {/* Favorite Button */}
         {onToggleFavorite && (
@@ -132,13 +138,23 @@ export default function ProductCard({ product, onViewDetails, onAddToCart, isFav
         </div>
 
         {/* Price and Action */}
-        <div className="mt-auto pt-2 flex items-center justify-between">
-          <span className="text-zinc-900 font-bold text-base sm:text-lg">
-            ${product.price.toFixed(2)}
-          </span>
-          <span className="text-xs text-zinc-500 group-hover:text-zinc-900 font-medium group-hover:underline transition-colors">
-            Ver detalles &rarr;
-          </span>
+        <div className="mt-auto pt-2 border-t border-zinc-100 space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-baseline gap-1.5 tabular-nums">
+              <span className="text-[#641b1f] font-extrabold text-base sm:text-lg">
+                {formatPEN(getSizePricing('28').price)}
+              </span>
+              <span className="text-xs text-zinc-400 line-through">
+                {formatPEN(getSizePricing('28').originalPrice)}
+              </span>
+            </div>
+            <span className="text-xs text-zinc-500 group-hover:text-zinc-900 font-medium group-hover:underline transition-colors">
+              Ver detalles &rarr;
+            </span>
+          </div>
+          <p className="text-[11px] text-zinc-500 tabular-nums">
+            Tallas 28–34: <strong className="text-zinc-800">S/ 35</strong> · 36–38: <strong className="text-zinc-800">S/ 38</strong> <span className="text-zinc-400 line-through">S/ 50</span>
+          </p>
         </div>
       </div>
     </div>

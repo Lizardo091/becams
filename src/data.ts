@@ -2,15 +2,34 @@ import { Product, ProductReview } from './types';
 
 export const CATEGORIES = ['Todos', 'Pantalones Drill'] as const;
 
+export const FREE_SHIPPING_THRESHOLD = 100;
+export const AGENCY_SHIPPING_COST = 12;
+
+export function getSizePricing(size: string): {
+  price: number;
+  originalPrice: number;
+  discountPercent: number;
+} {
+  const num = Number(size);
+  if (!Number.isNaN(num) && num >= 36) {
+    return { price: 38, originalPrice: 50, discountPercent: 24 };
+  }
+  return { price: 35, originalPrice: 40, discountPercent: 13 };
+}
+
+export function formatPEN(amount: number): string {
+  return `S/ ${amount.toFixed(2)}`;
+}
+
 export const PRODUCTS: Product[] = [
   {
     id: 'prod-1',
     name: 'Pantalón Drill BECAMS Negro',
     description: 'Pantalón en tela drill color negro intenso de corte clásico, algodón de alto gramaje resistente y acabado limpio para un look sobrio.',
-    price: 49.99,
+    price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317278244_509211d0.jpg',
-    sizes: ['28', '30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Negro', class: 'bg-zinc-900 border border-zinc-800' }
     ],
@@ -22,10 +41,10 @@ export const PRODUCTS: Product[] = [
     id: 'prod-2',
     name: 'Pantalón Drill BECAMS Blanco Hueso',
     description: 'Pantalón en tela drill color blanco hueso crema, tejido fresco y estructurado ideal para combinar con estilo limpio y moderno.',
-    price: 49.99,
+    price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317267898_20ca91e7.jpg',
-    sizes: ['28', '30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Blanco Hueso', class: 'bg-[#ebe6dc] border border-zinc-300' }
     ],
@@ -37,10 +56,10 @@ export const PRODUCTS: Product[] = [
     id: 'prod-3',
     name: 'Pantalón Drill BECAMS Marrón Tierra',
     description: 'Pantalón en tela drill color marrón tierra cálido, confeccionado con costuras reforzadas, bolsillos clásicos y caída atemporal.',
-    price: 52.99,
+    price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317255705_1480293a.jpg',
-    sizes: ['28', '30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Marrón Tierra', class: 'bg-[#6b5344] border border-amber-950' }
     ],
@@ -52,10 +71,10 @@ export const PRODUCTS: Product[] = [
     id: 'prod-4',
     name: 'Pantalón Drill BECAMS Gris Pizarra',
     description: 'Pantalón en tela drill color gris pizarra urbano, suave al tacto y de gran durabilidad para acompañarte en el ritmo diario.',
-    price: 49.99,
+    price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317247553_6055d363.jpg',
-    sizes: ['28', '30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Gris Pizarra', class: 'bg-[#5c6166] border border-zinc-600' }
     ],
@@ -67,10 +86,10 @@ export const PRODUCTS: Product[] = [
     id: 'prod-5',
     name: 'Pantalón Drill BECAMS Beige Arena',
     description: 'Pantalón en tela drill color beige arena natural, cómodo y versátil para vestir casual o semiformal en cualquier temporada.',
-    price: 49.99,
+    price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317214479_d87a45db.jpg',
-    sizes: ['28', '30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Beige Arena', class: 'bg-[#c5b39b] border border-zinc-300' }
     ],
@@ -82,10 +101,10 @@ export const PRODUCTS: Product[] = [
     id: 'prod-6',
     name: 'Pantalón Drill BECAMS Verde Oliva',
     description: 'Pantalón en tela drill color verde oliva militar, algodón de alto gramaje con corte recto clásico y costuras reforzadas para uso diario.',
-    price: 51.99,
+    price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/Screenshot_2026-12-03-11-22-53-544_com.zhiliaoapp.musically_685e901b.jpg',
-    sizes: ['28', '30', '32', '34', '36'],
+    sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Verde Oliva', class: 'bg-[#5c6848] border border-zinc-700' }
     ],

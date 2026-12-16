@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Check, ShoppingCart, Trash2 } from 'lucide-react';
 import { CartItem } from '../types';
+import { FREE_SHIPPING_THRESHOLD, formatPEN, getSizePricing } from '../data';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -117,10 +118,10 @@ export default function CartDrawer({
   const allSelected = cartItems.length > 0 && selectedItems.length === cartItems.length;
 
   const subtotal = selectedItems.reduce(
-    (acc, item) => acc + item.product.price * item.quantity,
+    (acc, item) => acc + getSizePricing(item.selectedSize).price * item.quantity,
     0
   );
-  const shippingThreshold = 75;
+  const shippingThreshold = FREE_SHIPPING_THRESHOLD;
   const remainingForFreeShipping = Math.max(0, shippingThreshold - subtotal);
   const qualifiesFreeShipping = subtotal >= shippingThreshold;
 
@@ -164,7 +165,7 @@ export default function CartDrawer({
         {/* Large Centered Subtotal */}
         <div className="text-center">
           <span className="text-2xl font-extrabold text-zinc-950 tabular-nums">
-            ${subtotal.toFixed(2)}
+            {formatPEN(subtotal)}
           </span>
         </div>
 
@@ -176,12 +177,12 @@ export default function CartDrawer({
             }`}
           />
           {cartItems.length === 0 ? (
-            <span>Envío gratis en pedidos desde $75</span>
+            <span>Envío gratis en pedidos desde S/ {shippingThreshold}</span>
           ) : qualifiesFreeShipping ? (
             <span className="font-medium text-zinc-800">Envío gratis especial para ti</span>
           ) : (
             <span>
-              Agrega <strong className="font-bold text-zinc-950 tabular-nums">${remainingForFreeShipping.toFixed(2)}</strong> para envío gratis
+              Agrega <strong className="font-bold text-zinc-950 tabular-nums">{formatPEN(remainingForFreeShipping)}</strong> para envío gratis
             </span>
           )}
         </div>
@@ -339,10 +340,20 @@ export default function CartDrawer({
                     </span>
                   </div>
 
-                  {/* Price */}
-                  <span className="mt-1 text-sm font-extrabold text-[#641b1f] tabular-nums">
-                    ${(item.product.price * item.quantity).toFixed(2)}
-                  </span>
+                  {/* Price (Christmas Offer + Original) */}
+                  {(() => {
+                    const { price: unitPrice, originalPrice } = getSizePricing(item.selectedSize);
+                    return (
+                      <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
+                        <span className="text-sm font-extrabold text-[#641b1f]">
+                          {formatPEN(unitPrice * item.quantity)}
+                        </span>
+                        <span className="text-[11px] text-zinc-400 line-through">
+                          {formatPEN(originalPrice * item.quantity)}
+                        </span>
+                      </div>
+                    );
+                  })()}
 
                   {/* Quantity Select Dropdown */}
                   <div className="mt-1.5">

@@ -13,6 +13,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { CartItem, ShippingDetails } from '../types';
+import { AGENCY_SHIPPING_COST, FREE_SHIPPING_THRESHOLD, formatPEN, getSizePricing } from '../data';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -54,9 +55,12 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
   const [ticketCode, setTicketCode] = useState<string>(() => getTodayTicketCode());
   const [copiedMessage, setCopiedMessage] = useState(false);
 
-  const subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+  const subtotal = cartItems.reduce(
+    (acc, item) => acc + getSizePricing(item.selectedSize).price * item.quantity,
+    0
+  );
   const totalQty = cartItems.reduce((acc, item) => acc + item.quantity, 0);
-  const shippingCost = subtotal >= 75 || subtotal === 0 ? 0 : 5.99;
+  const shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : AGENCY_SHIPPING_COST;
   const total = subtotal + shippingCost;
 
   const agencyDisplay =
@@ -138,9 +142,9 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
         const sizeLines = items
           .map(
             (item) =>
-              `  - ${item.quantity}x Talla ${item.selectedSize} – $${(
-                item.product.price * item.quantity
-              ).toFixed(2)}`
+              `  - ${item.quantity}x Talla ${item.selectedSize} – ${formatPEN(
+                getSizePricing(item.selectedSize).price * item.quantity
+              )}`
           )
           .join('\n');
 
@@ -159,11 +163,11 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
       `• *Destino:* ${formData.destination.trim() || 'Por confirmar'}`,
       ...(formData.notes.trim() ? [`• *Referencia:* ${formData.notes.trim()}`] : []),
       '',
-      '*🧵 Pantalones (Drill):*',
+      '*🧵 Pantalones (Drill · Campaña Navideña):*',
       productLines,
       '',
-      shippingCost === 0 ? '🚚 *Envío:* Gratis' : `🚚 *Envío por agencia:* $${shippingCost.toFixed(2)}`,
-      `💰 *Total a pagar:* $${total.toFixed(2)}`,
+      shippingCost === 0 ? '🚚 *Envío:* Gratis' : `🚚 *Envío por agencia:* ${formatPEN(shippingCost)}`,
+      `💰 *Total a pagar:* ${formatPEN(total)}`,
     ];
 
     return lines.join('\n');
@@ -328,10 +332,10 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                 </div>
                 <div className="text-right">
                   <p className="text-[11px] font-semibold text-zinc-500">
-                    {shippingCost === 0 ? 'Envío gratis incluido' : `Incluye $${shippingCost.toFixed(2)} de envío`}
+                    {shippingCost === 0 ? 'Envío gratis incluido' : `Incluye ${formatPEN(shippingCost)} de envío`}
                   </p>
                   <p className="text-lg font-extrabold text-[#641b1f] tabular-nums">
-                    Total: ${total.toFixed(2)}
+                    Total: {formatPEN(total)}
                   </p>
                 </div>
               </div>
@@ -580,7 +584,7 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                                 {item.quantity}x Talla <strong className="text-zinc-900">{item.selectedSize}</strong>
                               </span>
                               <span className="font-semibold text-zinc-900">
-                                ${(item.product.price * item.quantity).toFixed(2)}
+                                {formatPEN(getSizePricing(item.selectedSize).price * item.quantity)}
                               </span>
                             </div>
                           ))}
@@ -593,12 +597,12 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                     <div className="flex justify-between text-zinc-500">
                       <span>Envío por agencia</span>
                       <span className={shippingCost === 0 ? 'text-emerald-700 font-semibold' : 'text-zinc-800 font-medium'}>
-                        {shippingCost === 0 ? 'Gratis' : `$${shippingCost.toFixed(2)}`}
+                        {shippingCost === 0 ? 'Gratis' : formatPEN(shippingCost)}
                       </span>
                     </div>
                     <div className="flex justify-between text-sm font-extrabold text-[#641b1f] pt-1">
                       <span>Total a pagar</span>
-                      <span>${total.toFixed(2)}</span>
+                      <span>{formatPEN(total)}</span>
                     </div>
                   </div>
                 </div>

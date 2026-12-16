@@ -320,8 +320,8 @@ export default function App() {
       
       {/* Top Banner Alert */}
       <div className="bg-zinc-950 text-white py-2 px-4 text-center text-xs font-medium flex items-center justify-center gap-2">
-        <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-        <span>Envío gratuito en pantalones drill BECAMS desde $75. Cambios de talla sin coste.</span>
+        <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
+        <span>Campaña Navideña BECAMS: Tallas 28–34 de S/ 40.00 a S/ 35.00 · Tallas 36–38 de S/ 50.00 a S/ 38.00 · Envío gratis desde S/ 100.</span>
       </div>
 
       {/* Primary Header */}
@@ -484,9 +484,9 @@ export default function App() {
             
             {/* Hero text */}
             <div className="space-y-6 max-w-lg text-left">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-zinc-200 text-xs font-semibold backdrop-blur-xs">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                Colección Tela Drill 2026
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#641b1f]/85 text-white text-xs font-semibold backdrop-blur-xs border border-white/15">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                Campaña Navideña · Tela Drill 2026
               </span>
               
               <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-tight">
@@ -539,7 +539,9 @@ export default function App() {
                 <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold text-white">Drill Verde Oliva</p>
-                    <p className="text-[11px] text-zinc-200 tabular-nums">$51.99</p>
+                    <p className="text-[11px] text-zinc-200 tabular-nums">
+                      Desde S/ 35.00 <span className="line-through text-zinc-400">S/ 40.00</span>
+                    </p>
                   </div>
                   <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white text-zinc-950 text-[11px] font-bold">
                     Comprar <ArrowRight className="w-3 h-3" />
@@ -565,7 +567,9 @@ export default function App() {
                   <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/75 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-between">
                     <div>
                       <p className="text-xs font-bold text-white">Drill Beige Arena</p>
-                      <p className="text-[11px] text-zinc-200 tabular-nums">$49.99</p>
+                      <p className="text-[11px] text-zinc-200 tabular-nums">
+                        Desde S/ 35.00 <span className="line-through text-zinc-400">S/ 40.00</span>
+                      </p>
                     </div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-zinc-950 text-[11px] font-bold">
                       Ver <ArrowRight className="w-3 h-3" />
@@ -597,7 +601,7 @@ export default function App() {
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-zinc-900">Envío Gratis & Rápido</h4>
-                  <p className="text-xs text-zinc-500">En pedidos de pantalones drill desde $75</p>
+                  <p className="text-xs text-zinc-500">En pedidos de pantalones drill desde S/ 100</p>
                 </div>
               </div>
               <span className="mt-2.5 h-[3px] w-14 rounded-full bg-[#641b1f]" />
@@ -643,7 +647,9 @@ export default function App() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">Pantalones Drill BECAMS</h2>
-                <p className="text-xs sm:text-sm text-zinc-500 mt-1">Nuestra colección actual en tela drill. Próximamente incorporaremos nuevas prendas a la marca.</p>
+                <p className="text-xs sm:text-sm text-zinc-500 mt-1">
+                  Campaña Navideña en Soles (PEN): tallas 28–34 a <strong className="text-zinc-800">S/ 35.00</strong> <span className="line-through text-zinc-400">S/ 40.00</span> · tallas 36–38 a <strong className="text-zinc-800">S/ 38.00</strong> <span className="line-through text-zinc-400">S/ 50.00</span>.
+                </p>
               </div>
 
               {/* Sorting Select */}
@@ -826,7 +832,7 @@ export default function App() {
           <div className="space-y-3">
             <h4 className="text-xs font-extrabold text-zinc-800 uppercase tracking-widest">Servicio al Cliente</h4>
             <ul className="space-y-2 text-xs text-zinc-500">
-              <li><a href="#catalog-section" className="hover:text-zinc-900 transition-colors">Guía de Tallas Drill (28 - 36)</a></li>
+              <li><a href="#catalog-section" className="hover:text-zinc-900 transition-colors">Guía de Tallas Drill (28 - 38)</a></li>
               <li><a href="#catalog-section" className="hover:text-zinc-900 transition-colors">Cuidado de la Tela Drill</a></li>
               <li><a href="#catalog-section" className="hover:text-zinc-900 transition-colors">Cambios y Devoluciones</a></li>
               <li><a href="#catalog-section" className="hover:text-zinc-900 transition-colors">Envíos y Seguimiento</a></li>
