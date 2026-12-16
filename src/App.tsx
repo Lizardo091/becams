@@ -760,14 +760,14 @@ export default function App() {
         {/* Brand Newsletter Engagement Block */}
         <section id="newsletter-section" className="bg-zinc-100 border-t border-zinc-200/60 py-16 px-4">
           <div className="max-w-3xl mx-auto text-center space-y-6">
-            <span className="text-xs font-bold uppercase tracking-widest text-zinc-400 block">
-              Únete a la comunidad BECAMS
+            <span className="text-xs font-bold uppercase tracking-widest text-[#641b1f] block">
+              Campaña Navideña BECAMS
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950">
-              Descuento del 10% en tu primer pantalón drill
+              Aprovecha nuestros descuentos navideños en Tela Drill
             </h2>
-            <p className="text-zinc-500 text-sm max-w-md mx-auto leading-relaxed">
-              Suscríbete para enterarte antes que nadie de nuevos colores en tela drill y los próximos lanzamientos de la marca BECAMS.
+            <p className="text-zinc-600 text-sm max-w-xl mx-auto leading-relaxed tabular-nums">
+              Por campaña navideña, lleva tallas <strong className="text-zinc-900">28 a 34 a S/ 35.00</strong> <span className="line-through text-zinc-400">S/ 40.00</span> y tallas <strong className="text-zinc-900">36 a 38 a S/ 38.00</strong> <span className="line-through text-zinc-400">S/ 50.00</span>. Suscríbete para recibir más novedades, nuevos colores y próximos lanzamientos.
             </p>
 
             <form onSubmit={handleNewsletterSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
@@ -790,8 +790,8 @@ export default function App() {
             </form>
 
             {newsletterSubscribed && (
-              <p className="text-emerald-600 text-xs font-semibold flex items-center justify-center gap-1.5 animate-pulse">
-                <Check className="w-4 h-4" /> ¡Te has suscrito con éxito! Código: BECAMS10
+              <p className="text-emerald-600 text-xs font-semibold flex items-center justify-center gap-1.5">
+                <Check className="w-4 h-4" /> ¡Te has suscrito con éxito! Recibirás nuestras novedades y próximos lanzamientos BECAMS.
               </p>
             )}
           </div>
