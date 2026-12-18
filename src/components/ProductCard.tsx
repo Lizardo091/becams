@@ -138,22 +138,25 @@ export default function ProductCard({ product, onViewDetails, onAddToCart, isFav
         </div>
 
         {/* Price and Action */}
-        <div className="mt-auto pt-2 border-t border-zinc-100 space-y-1">
+        <div className="mt-auto pt-2 border-t border-zinc-100 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-baseline gap-1.5 tabular-nums">
               <span className="text-[#641b1f] font-extrabold text-base sm:text-lg">
-                {formatPEN(getSizePricing('28').price)}
+                {formatPEN(getSizePricing('28', 1).price)}
               </span>
               <span className="text-xs text-zinc-400 line-through">
-                {formatPEN(getSizePricing('28').originalPrice)}
+                {formatPEN(getSizePricing('28', 1).originalPrice)}
+              </span>
+              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
+                4+ unid: S/ 35
               </span>
             </div>
-            <span className="text-xs text-zinc-500 group-hover:text-zinc-900 font-medium group-hover:underline transition-colors">
-              Ver detalles &rarr;
+            <span className="text-xs text-zinc-500 group-hover:text-zinc-900 font-medium group-hover:underline transition-colors shrink-0">
+              Ver &rarr;
             </span>
           </div>
-          <p className="text-[11px] text-zinc-500 tabular-nums">
-            Tallas 28–34: <strong className="text-zinc-800">S/ 35</strong> · 36–38: <strong className="text-zinc-800">S/ 38</strong> <span className="text-zinc-400 line-through">S/ 50</span>
+          <p className="text-[11px] text-zinc-500 tabular-nums leading-snug">
+            28–34: <strong className="text-zinc-800">S/ 37</strong> (4+: S/ 35) · 36–38: <strong className="text-zinc-800">S/ 40</strong> (4+: S/ 38)
           </p>
         </div>
       </div>

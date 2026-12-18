@@ -28,6 +28,7 @@ interface ProductDetailPageProps {
   reviews: ProductReview[];
   helpfulReviewIds: string[];
   isFavorite: boolean;
+  cartCount?: number;
   onBack: () => void;
   onSelectProduct: (product: Product) => void;
   onAddToCart: (product: Product, size: string, color: { name: string; class: string }, quantity?: number) => void;
@@ -52,6 +53,7 @@ export default function ProductDetailPage({
   reviews,
   helpfulReviewIds,
   isFavorite,
+  cartCount = 0,
   onBack,
   onSelectProduct,
   onAddToCart,
@@ -441,9 +443,17 @@ export default function ProductDetailPage({
               </div>
             </div>
 
-            {/* Price & Shipping Strip (Dynamic by Size + Campaña Navideña) */}
+            {/* Price & Volume Tier Strip (Dynamic by Size + Quantity) */}
             {(() => {
-              const { price: currentPrice, originalPrice: currentOriginalPrice, discountPercent } = getSizePricing(selectedSize);
+              const projectedTotalUnits = cartCount + quantity;
+              const {
+                price: currentPrice,
+                originalPrice: currentOriginalPrice,
+                discountPercent,
+                isBulkTier,
+                retailPrice,
+                bulkPrice,
+              } = getSizePricing(selectedSize, projectedTotalUnits);
               return (
                 <div className="space-y-3 pb-5 border-b border-zinc-100">
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -463,8 +473,36 @@ export default function ProductDetailPage({
                       {formatPEN(currentOriginalPrice)}
                     </span>
                     <span className="text-xs font-semibold text-emerald-700">
-                      Ahorras {formatPEN(currentOriginalPrice - currentPrice)}
+                      {isBulkTier ? 'Precio 4+ unid (-S/ 2.00)' : `Ahorras ${formatPEN(currentOriginalPrice - currentPrice)}`}
                     </span>
+                  </div>
+
+                  {/* Two Volume Pricing Tiers */}
+                  <div className="grid grid-cols-2 gap-2.5 pt-1 tabular-nums">
+                    <div
+                      className={`p-2.5 rounded-xl border text-xs transition-colors ${
+                        !isBulkTier
+                          ? 'border-zinc-950 bg-zinc-50 text-zinc-950'
+                          : 'border-zinc-200 bg-white text-zinc-500'
+                      }`}
+                    >
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                        1 a 3 unidades
+                      </span>
+                      <span className="text-sm font-extrabold">{formatPEN(retailPrice)} c/u</span>
+                    </div>
+                    <div
+                      className={`p-2.5 rounded-xl border text-xs transition-colors ${
+                        isBulkTier
+                          ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
+                          : 'border-emerald-200 bg-emerald-50/40 text-emerald-900'
+                      }`}
+                    >
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                        4+ unidades (-S/ 2 c/u)
+                      </span>
+                      <span className="text-sm font-extrabold">{formatPEN(bulkPrice)} c/u</span>
+                    </div>
                   </div>
                 </div>
               );
@@ -539,8 +577,9 @@ export default function ProductDetailPage({
                 ))}
               </div>
 
-              <p className="mt-2 text-[11px] text-zinc-500 tabular-nums">
-                Oferta Navideña: Tallas 28–34 a <strong className="text-zinc-800">S/ 35.00</strong> <span className="line-through text-zinc-400">S/ 40.00</span> · Tallas 36–38 a <strong className="text-zinc-800">S/ 38.00</strong> <span className="line-through text-zinc-400">S/ 50.00</span>
+              <p className="mt-2 text-[11px] text-zinc-500 tabular-nums leading-relaxed">
+                1–3 unid: Tallas 28–34 a <strong className="text-zinc-800">S/ 37.00</strong> · 36–38 a <strong className="text-zinc-800">S/ 40.00</strong><br />
+                4+ unid (-S/ 2 c/u): Tallas 28–34 a <strong className="text-emerald-700">S/ 35.00</strong> · 36–38 a <strong className="text-emerald-700">S/ 38.00</strong>
               </p>
 
               {showSizeGuide && (
@@ -606,7 +645,7 @@ export default function ProductDetailPage({
                   className="flex-1 h-12 bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-all tabular-nums"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  Agregar al carrito — {formatPEN(getSizePricing(selectedSize).price * quantity)}
+                  Agregar al carrito — {formatPEN(getSizePricing(selectedSize, cartCount + quantity).price * quantity)}
                 </button>
               </div>
 
@@ -1040,8 +1079,8 @@ export default function ProductDetailPage({
                 <div className="p-3">
                   <p className="text-xs font-semibold text-zinc-900 line-clamp-1">{item.name}</p>
                   <div className="flex items-baseline gap-1.5 mt-1 tabular-nums">
-                    <p className="text-xs font-bold text-[#641b1f]">{formatPEN(getSizePricing('28').price)}</p>
-                    <p className="text-[11px] text-zinc-400 line-through">{formatPEN(getSizePricing('28').originalPrice)}</p>
+                    <p className="text-xs font-bold text-[#641b1f]">{formatPEN(getSizePricing('28', 1).price)}</p>
+                    <p className="text-[10px] font-semibold text-emerald-700">4+: S/ 35</p>
                   </div>
                 </div>
               </button>

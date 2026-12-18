@@ -116,9 +116,11 @@ export default function CartDrawer({
   const selectedTotalQty = selectedItems.reduce((acc, item) => acc + item.quantity, 0);
   const totalQty = cartItems.reduce((acc, item) => acc + item.quantity, 0);
   const allSelected = cartItems.length > 0 && selectedItems.length === cartItems.length;
+  const pricingUnits = Math.max(1, selectedTotalQty);
+  const isBulkApplied = selectedTotalQty >= 4;
 
   const subtotal = selectedItems.reduce(
-    (acc, item) => acc + getSizePricing(item.selectedSize).price * item.quantity,
+    (acc, item) => acc + getSizePricing(item.selectedSize, pricingUnits).price * item.quantity,
     0
   );
 
@@ -160,10 +162,23 @@ export default function CartDrawer({
         </div>
 
         {/* Large Centered Subtotal */}
-        <div className="text-center pb-0.5">
-          <span className="text-2xl font-extrabold text-zinc-950 tabular-nums">
+        <div className="text-center pb-0.5 space-y-1">
+          <span className="text-2xl font-extrabold text-zinc-950 tabular-nums block">
             {formatPEN(subtotal)}
           </span>
+          {selectedTotalQty > 0 && (
+            <p
+              className={`text-[11px] font-semibold px-2 py-1 rounded-md tabular-nums ${
+                isBulkApplied
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-amber-50 text-amber-800 border border-amber-200'
+              }`}
+            >
+              {isBulkApplied
+                ? `Precio 4+ unid aplicado (-S/ 2.00 c/u)`
+                : `Agrega ${4 - selectedTotalQty} más para bajar S/ 2.00 c/u`}
+            </p>
+          )}
         </div>
 
         {/* Primary & Secondary Action Buttons */}
@@ -319,9 +334,10 @@ export default function CartDrawer({
                     </span>
                   </div>
 
-                  {/* Price (Christmas Offer + Original) */}
+                  {/* Price (Volume Tier + Original) */}
                   {(() => {
-                    const { price: unitPrice, originalPrice } = getSizePricing(item.selectedSize);
+                    const effectiveUnits = isSelected ? pricingUnits : 1;
+                    const { price: unitPrice, originalPrice } = getSizePricing(item.selectedSize, effectiveUnits);
                     return (
                       <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
                         <span className="text-sm font-extrabold text-[#641b1f]">

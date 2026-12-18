@@ -2,16 +2,23 @@ import { Product, ProductReview } from './types';
 
 export const CATEGORIES = ['Todos', 'Pantalones Drill'] as const;
 
-export function getSizePricing(size: string): {
+export function getSizePricing(size: string, totalUnits = 1): {
   price: number;
   originalPrice: number;
   discountPercent: number;
+  isBulkTier: boolean;
+  retailPrice: number;
+  bulkPrice: number;
 } {
   const num = Number(size);
-  if (!Number.isNaN(num) && num >= 36) {
-    return { price: 38, originalPrice: 50, discountPercent: 24 };
-  }
-  return { price: 35, originalPrice: 40, discountPercent: 13 };
+  const isPlusSize = !Number.isNaN(num) && num >= 36;
+  const retailPrice = isPlusSize ? 40 : 37;
+  const bulkPrice = isPlusSize ? 38 : 35;
+  const originalPrice = isPlusSize ? 50 : 40;
+  const isBulkTier = totalUnits >= 4;
+  const price = isBulkTier ? bulkPrice : retailPrice;
+  const discountPercent = Math.round(((originalPrice - price) / originalPrice) * 100);
+  return { price, originalPrice, discountPercent, isBulkTier, retailPrice, bulkPrice };
 }
 
 export function formatPEN(amount: number): string {
@@ -23,7 +30,7 @@ export const PRODUCTS: Product[] = [
     id: 'prod-1',
     name: 'Pantalón Drill BECAMS Negro',
     description: 'Pantalón en tela drill color negro intenso de corte clásico, algodón de alto gramaje resistente y acabado limpio para un look sobrio.',
-    price: 35.00,
+    price: 37.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317278244_509211d0.jpg',
     images: [
@@ -42,7 +49,7 @@ export const PRODUCTS: Product[] = [
     id: 'prod-2',
     name: 'Pantalón Drill BECAMS Blanco Hueso',
     description: 'Pantalón en tela drill color blanco hueso crema, tejido fresco y estructurado ideal para combinar con estilo limpio y moderno.',
-    price: 35.00,
+    price: 37.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317267898_20ca91e7.jpg',
     images: [
@@ -61,7 +68,7 @@ export const PRODUCTS: Product[] = [
     id: 'prod-3',
     name: 'Pantalón Drill BECAMS Marrón Tierra',
     description: 'Pantalón en tela drill color marrón tierra cálido, confeccionado con costuras reforzadas, bolsillos clásicos y caída atemporal.',
-    price: 35.00,
+    price: 37.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317255705_1480293a.jpg',
     images: [
@@ -80,7 +87,7 @@ export const PRODUCTS: Product[] = [
     id: 'prod-4',
     name: 'Pantalón Drill BECAMS Gris Pizarra',
     description: 'Pantalón en tela drill color gris pizarra urbano, suave al tacto y de gran durabilidad para acompañarte en el ritmo diario.',
-    price: 35.00,
+    price: 37.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317247553_6055d363.jpg',
     images: [
@@ -99,7 +106,7 @@ export const PRODUCTS: Product[] = [
     id: 'prod-5',
     name: 'Pantalón Drill BECAMS Beige Arena',
     description: 'Pantalón en tela drill color beige arena natural, cómodo y versátil para vestir casual o semiformal en cualquier temporada.',
-    price: 35.00,
+    price: 37.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317214479_d87a45db.jpg',
     images: [

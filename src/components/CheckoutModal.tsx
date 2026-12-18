@@ -55,11 +55,13 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
   const [ticketCode, setTicketCode] = useState<string>(() => getTodayTicketCode());
   const [copiedMessage, setCopiedMessage] = useState(false);
 
+  const totalQty = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+  const pricingUnits = Math.max(1, totalQty);
+  const isBulkApplied = totalQty >= 4;
   const total = cartItems.reduce(
-    (acc, item) => acc + getSizePricing(item.selectedSize).price * item.quantity,
+    (acc, item) => acc + getSizePricing(item.selectedSize, pricingUnits).price * item.quantity,
     0
   );
-  const totalQty = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
   const agencyDisplay =
     formData.shippingAgency === 'Otra'
@@ -141,7 +143,7 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
           .map(
             (item) =>
               `  - ${item.quantity}x Talla ${item.selectedSize} – ${formatPEN(
-                getSizePricing(item.selectedSize).price * item.quantity
+                getSizePricing(item.selectedSize, pricingUnits).price * item.quantity
               )}`
           )
           .join('\n');
@@ -150,6 +152,8 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
         return `${heartIcon} *${color}:*\n${sizeLines}`;
       })
       .join('\n');
+
+    const tierLabel = isBulkApplied ? 'Precio 4+ unid (-S/ 2 c/u)' : 'Precio 1–3 unid';
 
     const lines = [
       `✨ *NUEVO PEDIDO ${ticketCode}* 👖📦`,
@@ -161,14 +165,15 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
       `• *Destino:* ${formData.destination.trim() || 'Por confirmar'}`,
       ...(formData.notes.trim() ? [`• *Referencia:* ${formData.notes.trim()}`] : []),
       '',
-      '*🧵 Pantalones (Drill · Campaña Navideña):*',
+      `*🧵 Pantalones (Drill · ${tierLabel}):*`,
       productLines,
       '',
-      `💰 *Total a pagar:* ${formatPEN(total)}`,
+      ...(isBulkApplied ? [`🎁 *Descuento 4+ unidades:* -S/ 2.00 por pantalón aplicado`] : []),
+      `💰 *Total a pagar (${totalQty} unid):* ${formatPEN(total)}`,
     ];
 
     return lines.join('\n');
-  }, [groupedOrders, ticketCode, formData.fullName, formData.phone, formData.destination, formData.notes, agencyDisplay, total]);
+  }, [groupedOrders, ticketCode, formData.fullName, formData.phone, formData.destination, formData.notes, agencyDisplay, total, totalQty, pricingUnits, isBulkApplied]);
 
   if (!isOpen) return null;
 
@@ -325,6 +330,11 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                   </p>
                   <p className="text-sm font-bold text-zinc-900 tabular-nums">
                     {totalQty} {totalQty === 1 ? 'pantalón drill' : 'pantalones drill'} seleccionado{totalQty === 1 ? '' : 's'}
+                  </p>
+                  <p className={`text-[11px] font-semibold mt-0.5 ${isBulkApplied ? 'text-emerald-700' : 'text-zinc-500'}`}>
+                    {isBulkApplied
+                      ? 'Precio 4+ unid aplicado (-S/ 2.00 en cada pantalón)'
+                      : 'Tarifa 1–3 unid · desde 4 unid baja S/ 2.00 c/u'}
                   </p>
                 </div>
                 <div className="text-right">
@@ -581,7 +591,7 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                                 {item.quantity}x Talla <strong className="text-zinc-900">{item.selectedSize}</strong>
                               </span>
                               <span className="font-semibold text-zinc-900">
-                                {formatPEN(getSizePricing(item.selectedSize).price * item.quantity)}
+                                {formatPEN(getSizePricing(item.selectedSize, pricingUnits).price * item.quantity)}
                               </span>
                             </div>
                           ))}
@@ -590,7 +600,13 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                     ))}
                   </div>
 
-                  <div className="pt-2.5 border-t border-zinc-200 text-xs tabular-nums">
+                  <div className="pt-2.5 border-t border-zinc-200 text-xs tabular-nums space-y-1">
+                    {isBulkApplied && (
+                      <div className="flex justify-between text-[11px] font-semibold text-emerald-700">
+                        <span>Tarifa 4+ unidades ({totalQty} unid)</span>
+                        <span>-S/ 2.00 c/u aplicado</span>
+                      </div>
+                    )}
                     <div className="flex justify-between text-sm font-extrabold text-[#641b1f]">
                       <span>Total a pagar</span>
                       <span>{formatPEN(total)}</span>

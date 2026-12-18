@@ -269,6 +269,9 @@ export default function App() {
 
   // --- Calculations ---
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+  const selectedCartCount = cartItems
+    .filter((item) => !unselectedKeys.includes(getCartItemKey(item)))
+    .reduce((acc, item) => acc + item.quantity, 0);
 
   // --- Filter and Sort Logic ---
   const filteredProducts = PRODUCTS.filter((product) => {
@@ -321,7 +324,7 @@ export default function App() {
       {/* Top Banner Alert */}
       <div className="bg-zinc-950 text-white py-2 px-4 text-center text-xs font-medium flex items-center justify-center gap-2">
         <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
-        <span>Campaña Navideña BECAMS: Tallas 28–34 de S/ 40.00 a S/ 35.00 · Tallas 36–38 de S/ 50.00 a S/ 38.00.</span>
+        <span>Campaña Navideña BECAMS: 1–3 unid desde S/ 37.00 · 4+ unid baja S/ 2.00 en todas las tallas (desde S/ 35.00).</span>
       </div>
 
       {/* Primary Header */}
@@ -455,6 +458,7 @@ export default function App() {
             reviews={reviews}
             helpfulReviewIds={helpfulReviewIds}
             isFavorite={favorites.includes(selectedProduct.id)}
+            cartCount={selectedCartCount}
             onBack={handleBackToCatalog}
             onSelectProduct={handleViewDetails}
             onAddToCart={handleAddToCart}
@@ -584,7 +588,7 @@ export default function App() {
                   <div>
                     <p className="text-xs font-bold text-white">Drill Verde Oliva</p>
                     <p className="text-[11px] text-zinc-200 tabular-nums">
-                      Desde S/ 35.00 <span className="line-through text-zinc-400">S/ 40.00</span>
+                      1–3: S/ 37.00 · 4+ unid: S/ 35.00
                     </p>
                   </div>
                   <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white text-zinc-950 text-[11px] font-bold">
@@ -612,7 +616,7 @@ export default function App() {
                     <div>
                       <p className="text-xs font-bold text-white">Drill Beige Arena</p>
                       <p className="text-[11px] text-zinc-200 tabular-nums">
-                        Desde S/ 35.00 <span className="line-through text-zinc-400">S/ 40.00</span>
+                        1–3: S/ 37.00 · 4+ unid: S/ 35.00
                       </p>
                     </div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-zinc-950 text-[11px] font-bold">
@@ -691,8 +695,8 @@ export default function App() {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 tracking-tight">Pantalones Drill BECAMS</h2>
-                <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-                  Campaña Navideña en Soles (PEN): tallas 28–34 a <strong className="text-zinc-800">S/ 35.00</strong> <span className="line-through text-zinc-400">S/ 40.00</span> · tallas 36–38 a <strong className="text-zinc-800">S/ 38.00</strong> <span className="line-through text-zinc-400">S/ 50.00</span>.
+                <p className="text-xs sm:text-sm text-zinc-500 mt-1 tabular-nums">
+                  Precios en Soles (PEN): 1–3 unid a <strong className="text-zinc-800">S/ 37.00</strong> (28–34) y <strong className="text-zinc-800">S/ 40.00</strong> (36–38) · Desde 4 unid baja <strong className="text-emerald-700">S/ 2.00 c/u</strong>: <strong className="text-emerald-700">S/ 35.00</strong> y <strong className="text-emerald-700">S/ 38.00</strong>.
                 </p>
               </div>
 
@@ -811,7 +815,7 @@ export default function App() {
               Aprovecha nuestros descuentos navideños en Tela Drill
             </h2>
             <p className="text-zinc-600 text-sm max-w-xl mx-auto leading-relaxed tabular-nums">
-              Por campaña navideña, lleva tallas <strong className="text-zinc-900">28 a 34 a S/ 35.00</strong> <span className="line-through text-zinc-400">S/ 40.00</span> y tallas <strong className="text-zinc-900">36 a 38 a S/ 38.00</strong> <span className="line-through text-zinc-400">S/ 50.00</span>. Suscríbete para recibir más novedades, nuevos colores y próximos lanzamientos.
+              Por campaña navideña: lleva de <strong className="text-zinc-900">1 a 3 unidades a S/ 37.00</strong> (tallas 28–34) o <strong className="text-zinc-900">S/ 40.00</strong> (36–38), y desde <strong className="text-emerald-700">4 unidades baja S/ 2.00 en todas las tallas</strong> (S/ 35.00 y S/ 38.00). Suscríbete para recibir más novedades y lanzamientos.
             </p>
 
             <form onSubmit={handleNewsletterSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
