@@ -15,7 +15,9 @@ import {
   Ruler,
   MessageSquarePlus,
   BadgeCheck,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Maximize2,
+  X
 } from 'lucide-react';
 import { Product, ProductReview } from '../types';
 import { formatPEN, getSizePricing } from '../data';
@@ -64,6 +66,7 @@ export default function ProductDetailPage({
   );
   const [quantity, setQuantity] = useState<number>(1);
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
+  const [isImageLightboxOpen, setIsImageLightboxOpen] = useState<boolean>(false);
   const [addedMessage, setAddedMessage] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [showSizeGuide, setShowSizeGuide] = useState<boolean>(false);
@@ -95,12 +98,32 @@ export default function ProductDetailPage({
     setSelectedColor(product.colors[0] || { name: 'Negro', class: 'bg-zinc-900' });
     setQuantity(1);
     setActiveImageIndex(0);
+    setIsImageLightboxOpen(false);
     setAddedMessage(false);
     setNewSize(product.sizes[0] || '28');
     setRatingFilter('all');
     setShowReviewForm(false);
     setReviewSubmitted(false);
   }, [product]);
+
+  // Keyboard Escape & scroll lock for fullscreen image viewer (flat-lay only)
+  useEffect(() => {
+    if (!isImageLightboxOpen || activeImageIndex !== 1) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsImageLightboxOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isImageLightboxOpen, activeImageIndex]);
 
   // Reviews for this product
   const productReviews = useMemo(
@@ -273,15 +296,32 @@ export default function ProductDetailPage({
 
             {/* Main Large Product Image */}
             <div className="relative flex-1 rounded-2xl overflow-hidden bg-zinc-100 aspect-[3/4] border border-zinc-200/60 group">
-              <img
-                src={currentImage}
-                alt={`${product.name} - ${activeImageIndex === 0 ? 'Vista doblada' : 'Vista tendida'}`}
-                referrerPolicy="no-referrer"
-                className={`w-full h-full object-cover ${activeImageIndex === 1 ? 'object-top' : 'object-center'}`}
-              />
+              {activeImageIndex === 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setIsImageLightboxOpen(true)}
+                  aria-label="Ver imagen completa"
+                  title="Toca para ver el pantalón completo"
+                  className="w-full h-full block cursor-zoom-in focus:outline-none"
+                >
+                  <img
+                    src={currentImage}
+                    alt={`${product.name} - Vista tendida`}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.015]"
+                  />
+                </button>
+              ) : (
+                <img
+                  src={currentImage}
+                  alt={`${product.name} - Vista doblada`}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-center"
+                />
+              )}
 
               {product.tag && (
-                <span className="absolute top-4 left-4 px-3 py-1 text-xs font-semibold rounded-full bg-zinc-950 text-white shadow-xs">
+                <span className="pointer-events-none absolute top-4 left-4 px-3 py-1 text-xs font-semibold rounded-full bg-zinc-950 text-white shadow-xs">
                   {product.tag}
                 </span>
               )}
@@ -308,10 +348,22 @@ export default function ProductDetailPage({
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
-                  <span className="absolute bottom-4 left-4 px-2.5 py-1 rounded-full bg-zinc-950/75 text-white text-[11px] font-semibold backdrop-blur-xs tabular-nums">
+                  <span className="pointer-events-none absolute bottom-4 left-4 px-2.5 py-1 rounded-full bg-zinc-950/75 text-white text-[11px] font-semibold backdrop-blur-xs tabular-nums">
                     {activeImageIndex + 1} / {productImages.length} · {activeImageIndex === 0 ? 'Doblado' : 'Tendido'}
                   </span>
                 </>
+              )}
+
+              {activeImageIndex === 1 && (
+                <button
+                  type="button"
+                  onClick={() => setIsImageLightboxOpen(true)}
+                  aria-label="Desplegar imagen completa"
+                  className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white border border-zinc-200 text-zinc-900 text-[11px] font-semibold shadow-sm transition-all"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  Ver completo
+                </button>
               )}
 
               <div className="absolute top-4 right-4 flex flex-col gap-2">
@@ -339,7 +391,7 @@ export default function ProductDetailPage({
               </div>
 
               {copiedLink && (
-                <div className="absolute bottom-4 right-4 px-3 py-1.5 rounded-lg bg-zinc-950 text-white text-xs font-medium shadow-lg">
+                <div className={`absolute ${activeImageIndex === 1 ? 'bottom-14' : 'bottom-4'} right-4 px-3 py-1.5 rounded-lg bg-zinc-950 text-white text-xs font-medium shadow-lg`}>
                   Enlace copiado
                 </div>
               )}
@@ -997,6 +1049,48 @@ export default function ProductDetailPage({
           </div>
         </section>
       </div>
+
+      {/* Fullscreen Uncropped Image Lightbox (Tendido only) */}
+      {isImageLightboxOpen && activeImageIndex === 1 && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Vista tendida completa de ${product.name}`}
+          onClick={() => setIsImageLightboxOpen(false)}
+          className="fixed inset-0 z-50 bg-zinc-950/95 backdrop-blur-sm flex flex-col justify-between p-4 sm:p-6"
+        >
+          {/* Top Header */}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center justify-between gap-4 text-white max-w-5xl w-full mx-auto"
+          >
+            <div className="min-w-0">
+              <p className="text-sm sm:text-base font-bold truncate">{product.name}</p>
+              <p className="text-xs text-zinc-400">Vista tendida completa</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsImageLightboxOpen(false)}
+              aria-label="Cerrar vista completa"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors shrink-0"
+            >
+              <X className="w-4 h-4" />
+              <span className="hidden sm:inline">Cerrar</span>
+            </button>
+          </div>
+
+          {/* Full Uncropped Image */}
+          <div className="flex-1 min-h-0 flex items-center justify-center relative py-3 max-w-5xl w-full mx-auto">
+            <img
+              src={currentImage}
+              alt={`${product.name} - vista tendida completa`}
+              referrerPolicy="no-referrer"
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-full max-w-full w-auto h-auto object-contain rounded-xl shadow-2xl select-none"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
