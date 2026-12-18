@@ -7,6 +7,7 @@ export interface Product {
   price: number;
   category: Category;
   image: string;
+  images?: string[];
   sizes: string[];
   colors: { name: string; class: string }[];
   rating: number;

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft,
+  ChevronLeft,
   ChevronRight,
   Star,
   ShoppingBag,
@@ -17,7 +18,7 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 import { Product, ProductReview } from '../types';
-import { FREE_SHIPPING_THRESHOLD, formatPEN, getSizePricing } from '../data';
+import { formatPEN, getSizePricing } from '../data';
 
 interface ProductDetailPageProps {
   product: Product;
@@ -62,9 +63,16 @@ export default function ProductDetailPage({
     product.colors[0] || { name: 'Negro', class: 'bg-zinc-900' }
   );
   const [quantity, setQuantity] = useState<number>(1);
+  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [addedMessage, setAddedMessage] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [showSizeGuide, setShowSizeGuide] = useState<boolean>(false);
+
+  const productImages = useMemo(
+    () => (product.images && product.images.length > 0 ? product.images : [product.image]),
+    [product]
+  );
+  const currentImage = productImages[activeImageIndex] || product.image;
 
   // Reviews UI states
   const [ratingFilter, setRatingFilter] = useState<number | 'all'>('all');
@@ -86,6 +94,7 @@ export default function ProductDetailPage({
     setSelectedSize(product.sizes[0] || '28');
     setSelectedColor(product.colors[0] || { name: 'Negro', class: 'bg-zinc-900' });
     setQuantity(1);
+    setActiveImageIndex(0);
     setAddedMessage(false);
     setNewSize(product.sizes[0] || '28');
     setRatingFilter('all');
@@ -230,16 +239,18 @@ export default function ProductDetailPage({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pt-8">
           {/* Left Column: Gallery (Thumbnails + Main Image) */}
           <div className="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-4 lg:sticky lg:top-24 self-start">
-            {/* Color / Gallery Thumbnail Strip */}
+            {/* Color Photo Angles Thumbnail Strip */}
             <div className="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-visible pb-1 sm:pb-0 sm:w-20 shrink-0">
-              {allProducts.map((item) => {
-                const isActive = item.id === product.id;
+              {productImages.map((imgUrl, idx) => {
+                const isActive = idx === activeImageIndex;
+                const angleLabel = idx === 0 ? 'Doblado' : 'Tendido';
                 return (
                   <button
-                    key={item.id}
+                    key={`${product.id}-img-${idx}`}
                     type="button"
-                    onClick={() => onSelectProduct(item)}
-                    title={item.name}
+                    onClick={() => setActiveImageIndex(idx)}
+                    title={`${product.name} · ${angleLabel}`}
+                    aria-label={`Ver foto ${idx + 1}: ${angleLabel}`}
                     className={`relative w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden bg-zinc-100 shrink-0 border-2 transition-all ${
                       isActive
                         ? 'border-zinc-950 ring-2 ring-zinc-950/10'
@@ -247,29 +258,60 @@ export default function ProductDetailPage({
                     }`}
                   >
                     <img
-                      src={item.image}
-                      alt={item.name}
+                      src={imgUrl}
+                      alt={`${product.name} - ${angleLabel}`}
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover object-center"
+                      className={`w-full h-full object-cover ${idx === 1 ? 'object-top' : 'object-center'}`}
                     />
+                    <span className="absolute bottom-1 inset-x-1 py-0.5 rounded bg-zinc-950/75 text-white text-[9px] font-semibold text-center leading-tight">
+                      {angleLabel}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
             {/* Main Large Product Image */}
-            <div className="relative flex-1 rounded-2xl overflow-hidden bg-zinc-100 aspect-[3/4] border border-zinc-200/60">
+            <div className="relative flex-1 rounded-2xl overflow-hidden bg-zinc-100 aspect-[3/4] border border-zinc-200/60 group">
               <img
-                src={product.image}
-                alt={product.name}
+                src={currentImage}
+                alt={`${product.name} - ${activeImageIndex === 0 ? 'Vista doblada' : 'Vista tendida'}`}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-center"
+                className={`w-full h-full object-cover ${activeImageIndex === 1 ? 'object-top' : 'object-center'}`}
               />
 
               {product.tag && (
                 <span className="absolute top-4 left-4 px-3 py-1 text-xs font-semibold rounded-full bg-zinc-950 text-white shadow-xs">
                   {product.tag}
                 </span>
+              )}
+
+              {productImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImageIndex((prev) => (prev - 1 + productImages.length) % productImages.length)
+                    }
+                    aria-label="Foto anterior"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 border border-zinc-200 text-zinc-800 hover:bg-white shadow-sm transition-all sm:opacity-0 sm:group-hover:opacity-100"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveImageIndex((prev) => (prev + 1) % productImages.length)
+                    }
+                    aria-label="Siguiente foto"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 border border-zinc-200 text-zinc-800 hover:bg-white shadow-sm transition-all sm:opacity-0 sm:group-hover:opacity-100"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <span className="absolute bottom-4 left-4 px-2.5 py-1 rounded-full bg-zinc-950/75 text-white text-[11px] font-semibold backdrop-blur-xs tabular-nums">
+                    {activeImageIndex + 1} / {productImages.length} · {activeImageIndex === 0 ? 'Doblado' : 'Tendido'}
+                  </span>
+                </>
               )}
 
               <div className="absolute top-4 right-4 flex flex-col gap-2">
@@ -370,13 +412,6 @@ export default function ProductDetailPage({
                     </span>
                     <span className="text-xs font-semibold text-emerald-700">
                       Ahorras {formatPEN(currentOriginalPrice - currentPrice)}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 bg-zinc-100 border border-zinc-200/70 rounded-xl px-3.5 py-2.5 text-xs text-zinc-700">
-                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>
-                      <strong className="font-semibold text-zinc-900">Envío gratis</strong> en pedidos desde S/ {FREE_SHIPPING_THRESHOLD} — agrega 3 pantalones drill y obtén envío sin coste.
                     </span>
                   </div>
                 </div>
@@ -545,8 +580,8 @@ export default function ProductDetailPage({
               <div className="flex items-start gap-3">
                 <Truck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-zinc-900">Envío gratis desde S/ {FREE_SHIPPING_THRESHOLD}</p>
-                  <p className="text-zinc-500">Despacho rápido por agencia (Shalom, Olva, Marvisur, Flores).</p>
+                  <p className="font-semibold text-zinc-900">Despacho por agencia a todo el país</p>
+                  <p className="text-zinc-500">Enviamos rápido por Shalom, Olva, Marvisur o Flores.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">

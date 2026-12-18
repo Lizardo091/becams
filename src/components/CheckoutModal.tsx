@@ -13,7 +13,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { CartItem, ShippingDetails } from '../types';
-import { AGENCY_SHIPPING_COST, FREE_SHIPPING_THRESHOLD, formatPEN, getSizePricing } from '../data';
+import { formatPEN, getSizePricing } from '../data';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -55,13 +55,11 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
   const [ticketCode, setTicketCode] = useState<string>(() => getTodayTicketCode());
   const [copiedMessage, setCopiedMessage] = useState(false);
 
-  const subtotal = cartItems.reduce(
+  const total = cartItems.reduce(
     (acc, item) => acc + getSizePricing(item.selectedSize).price * item.quantity,
     0
   );
   const totalQty = cartItems.reduce((acc, item) => acc + item.quantity, 0);
-  const shippingCost = subtotal >= FREE_SHIPPING_THRESHOLD || subtotal === 0 ? 0 : AGENCY_SHIPPING_COST;
-  const total = subtotal + shippingCost;
 
   const agencyDisplay =
     formData.shippingAgency === 'Otra'
@@ -166,12 +164,11 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
       '*🧵 Pantalones (Drill · Campaña Navideña):*',
       productLines,
       '',
-      shippingCost === 0 ? '🚚 *Envío:* Gratis' : `🚚 *Envío por agencia:* ${formatPEN(shippingCost)}`,
       `💰 *Total a pagar:* ${formatPEN(total)}`,
     ];
 
     return lines.join('\n');
-  }, [groupedOrders, ticketCode, formData.fullName, formData.phone, formData.destination, formData.notes, agencyDisplay, shippingCost, total]);
+  }, [groupedOrders, ticketCode, formData.fullName, formData.phone, formData.destination, formData.notes, agencyDisplay, total]);
 
   if (!isOpen) return null;
 
@@ -332,10 +329,10 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                 </div>
                 <div className="text-right">
                   <p className="text-[11px] font-semibold text-zinc-500">
-                    {shippingCost === 0 ? 'Envío gratis incluido' : `Incluye ${formatPEN(shippingCost)} de envío`}
+                    Total en prendas
                   </p>
                   <p className="text-lg font-extrabold text-[#641b1f] tabular-nums">
-                    Total: {formatPEN(total)}
+                    {formatPEN(total)}
                   </p>
                 </div>
               </div>
@@ -593,14 +590,8 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                     ))}
                   </div>
 
-                  <div className="pt-2.5 border-t border-zinc-200 space-y-1 text-xs tabular-nums">
-                    <div className="flex justify-between text-zinc-500">
-                      <span>Envío por agencia</span>
-                      <span className={shippingCost === 0 ? 'text-emerald-700 font-semibold' : 'text-zinc-800 font-medium'}>
-                        {shippingCost === 0 ? 'Gratis' : formatPEN(shippingCost)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm font-extrabold text-[#641b1f] pt-1">
+                  <div className="pt-2.5 border-t border-zinc-200 text-xs tabular-nums">
+                    <div className="flex justify-between text-sm font-extrabold text-[#641b1f]">
                       <span>Total a pagar</span>
                       <span>{formatPEN(total)}</span>
                     </div>

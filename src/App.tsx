@@ -321,7 +321,7 @@ export default function App() {
       {/* Top Banner Alert */}
       <div className="bg-zinc-950 text-white py-2 px-4 text-center text-xs font-medium flex items-center justify-center gap-2">
         <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
-        <span>Campaña Navideña BECAMS: Tallas 28–34 de S/ 40.00 a S/ 35.00 · Tallas 36–38 de S/ 50.00 a S/ 38.00 · Envío gratis desde S/ 100.</span>
+        <span>Campaña Navideña BECAMS: Tallas 28–34 de S/ 40.00 a S/ 35.00 · Tallas 36–38 de S/ 50.00 a S/ 38.00.</span>
       </div>
 
       {/* Primary Header */}
@@ -517,6 +517,50 @@ export default function App() {
                   Ver Más Vendido
                 </button>
               </div>
+
+              {/* Direct WhatsApp Inquiry & Social Links */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <a
+                  id="hero-btn-whatsapp"
+                  href={`https://api.whatsapp.com/send/?phone=51954146357&text=${encodeURIComponent(
+                    'Hola BECAMS, quisiera consultar sobre los pantalones en tela drill de la Campaña Navideña (tallas, colores y envíos).'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#1fb857] text-zinc-950 text-xs font-bold shadow-md transition-all"
+                >
+                  <svg className="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.234-1.641-1.234-3.125 0-1.484.781-2.219 1.063-2.516.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.094.203-.156.328-.297.5-.156.172-.313.391-.453.516-.156.156-.313.313-.141.625.188.297.813 1.344 1.734 2.172 1.188 1.063 2.203 1.391 2.5 1.547.297.156.469.125.641-.078.188-.203.75-.875.953-1.172.203-.297.406-.25.672-.156.281.094 1.766.828 2.063.984.297.156.5.234.578.359.078.125.078.734-.172 1.438z" />
+                  </svg>
+                  Consultar por WhatsApp
+                </a>
+
+                <a
+                  id="hero-btn-tiktok"
+                  href="https://www.tiktok.com/@becams1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900/80 hover:bg-zinc-950 backdrop-blur-md text-white text-xs font-semibold border border-white/15 transition-all"
+                >
+                  <svg className="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-1.01-.07z" />
+                  </svg>
+                  TikTok
+                </a>
+
+                <a
+                  id="hero-btn-facebook"
+                  href="https://www.facebook.com/Becams091/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900/80 hover:bg-[#1877F2] backdrop-blur-md text-white text-xs font-semibold border border-white/15 transition-all"
+                >
+                  <svg className="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.84c0-2.52 1.49-3.91 3.78-3.91 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.77-1.63 1.57v1.89h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z" />
+                  </svg>
+                  Facebook
+                </a>
+              </div>
             </div>
 
             {/* Hero Image Collage or visual anchor */}
@@ -600,8 +644,8 @@ export default function App() {
                   <Truck className="w-4.5 h-4.5 text-zinc-800" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-zinc-900">Envío Gratis & Rápido</h4>
-                  <p className="text-xs text-zinc-500">En pedidos de pantalones drill desde S/ 100</p>
+                  <h4 className="text-sm font-bold text-zinc-900">Despacho Rápido por Agencia</h4>
+                  <p className="text-xs text-zinc-500">Enviamos por Shalom, Olva, Marvisur o Flores</p>
                 </div>
               </div>
               <span className="mt-2.5 h-[3px] w-14 rounded-full bg-[#641b1f]" />

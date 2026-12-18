@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Check, ShoppingCart, Trash2 } from 'lucide-react';
 import { CartItem } from '../types';
-import { FREE_SHIPPING_THRESHOLD, formatPEN, getSizePricing } from '../data';
+import { formatPEN, getSizePricing } from '../data';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -121,9 +121,6 @@ export default function CartDrawer({
     (acc, item) => acc + getSizePricing(item.selectedSize).price * item.quantity,
     0
   );
-  const shippingThreshold = FREE_SHIPPING_THRESHOLD;
-  const remainingForFreeShipping = Math.max(0, shippingThreshold - subtotal);
-  const qualifiesFreeShipping = subtotal >= shippingThreshold;
 
   // Count entries per color for subtle group header badges
   const colorEntryCounts = new Map<string, number>();
@@ -163,28 +160,10 @@ export default function CartDrawer({
         </div>
 
         {/* Large Centered Subtotal */}
-        <div className="text-center">
+        <div className="text-center pb-0.5">
           <span className="text-2xl font-extrabold text-zinc-950 tabular-nums">
             {formatPEN(subtotal)}
           </span>
-        </div>
-
-        {/* Free Shipping Indicator */}
-        <div className="bg-zinc-100 border border-zinc-200/70 rounded-xl px-3 py-2 flex items-center gap-2 text-xs text-zinc-700">
-          <Check
-            className={`w-4 h-4 shrink-0 ${
-              qualifiesFreeShipping ? 'text-emerald-600' : 'text-zinc-400'
-            }`}
-          />
-          {cartItems.length === 0 ? (
-            <span>Envío gratis en pedidos desde S/ {shippingThreshold}</span>
-          ) : qualifiesFreeShipping ? (
-            <span className="font-medium text-zinc-800">Envío gratis especial para ti</span>
-          ) : (
-            <span>
-              Agrega <strong className="font-bold text-zinc-950 tabular-nums">{formatPEN(remainingForFreeShipping)}</strong> para envío gratis
-            </span>
-          )}
         </div>
 
         {/* Primary & Secondary Action Buttons */}

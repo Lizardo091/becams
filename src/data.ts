@@ -2,9 +2,6 @@ import { Product, ProductReview } from './types';
 
 export const CATEGORIES = ['Todos', 'Pantalones Drill'] as const;
 
-export const FREE_SHIPPING_THRESHOLD = 100;
-export const AGENCY_SHIPPING_COST = 12;
-
 export function getSizePricing(size: string): {
   price: number;
   originalPrice: number;
@@ -29,6 +26,10 @@ export const PRODUCTS: Product[] = [
     price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317278244_509211d0.jpg',
+    images: [
+      '/assets/aistudio/1796317278244_509211d0.jpg',
+      '/assets/aistudio/IMG_20261203_142735_7f7da580.jpg'
+    ],
     sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Negro', class: 'bg-zinc-900 border border-zinc-800' }
@@ -44,6 +45,10 @@ export const PRODUCTS: Product[] = [
     price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317267898_20ca91e7.jpg',
+    images: [
+      '/assets/aistudio/1796317267898_20ca91e7.jpg',
+      '/assets/aistudio/IMG_20261203_135821_3cecc07f.jpg'
+    ],
     sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Blanco Hueso', class: 'bg-[#ebe6dc] border border-zinc-300' }
@@ -59,6 +64,10 @@ export const PRODUCTS: Product[] = [
     price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317255705_1480293a.jpg',
+    images: [
+      '/assets/aistudio/1796317255705_1480293a.jpg',
+      '/assets/aistudio/IMG_20261203_140117_0ab54481.jpg'
+    ],
     sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Marrón Tierra', class: 'bg-[#6b5344] border border-amber-950' }
@@ -74,6 +83,10 @@ export const PRODUCTS: Product[] = [
     price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317247553_6055d363.jpg',
+    images: [
+      '/assets/aistudio/1796317247553_6055d363.jpg',
+      '/assets/aistudio/IMG_20261203_140811_0440b755.jpg'
+    ],
     sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Gris Pizarra', class: 'bg-[#5c6166] border border-zinc-600' }
@@ -89,6 +102,10 @@ export const PRODUCTS: Product[] = [
     price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/1796317214479_d87a45db.jpg',
+    images: [
+      '/assets/aistudio/1796317214479_d87a45db.jpg',
+      '/assets/aistudio/IMG_20261203_135503_38568c3f.jpg'
+    ],
     sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Beige Arena', class: 'bg-[#c5b39b] border border-zinc-300' }
@@ -104,6 +121,10 @@ export const PRODUCTS: Product[] = [
     price: 35.00,
     category: 'Pantalones Drill',
     image: '/assets/aistudio/Screenshot_2026-12-03-11-22-53-544_com.zhiliaoapp.musically_685e901b.jpg',
+    images: [
+      '/assets/aistudio/Screenshot_2026-12-03-11-22-53-544_com.zhiliaoapp.musically_685e901b.jpg',
+      '/assets/aistudio/IMG_20261203_134839_df6ae671.jpg'
+    ],
     sizes: ['28', '30', '32', '34', '36', '38'],
     colors: [
       { name: 'Verde Oliva', class: 'bg-[#5c6848] border border-zinc-700' }
