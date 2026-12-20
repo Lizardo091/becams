@@ -580,7 +580,7 @@ export default function App() {
                 className="col-span-7 rounded-3xl overflow-hidden aspect-[4/5] bg-zinc-800 shadow-2xl relative group cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-white/80"
               >
                 <img
-                  src="/assets/aistudio/Screenshot_2026-12-03-11-22-53-544_com.zhiliaoapp.musically_685e901b.jpg"
+                  src="/assets/aistudio/Polish_20261219_193731032_69c49476.jpg"
                   alt="Pantalón BECAMS en tela drill verde oliva"
                   className="w-full h-full object-cover object-[47%_48%] scale-[1.08] group-hover:scale-[1.12] transition-transform duration-700"
                 />

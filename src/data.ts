@@ -125,11 +125,11 @@ export const PRODUCTS: Product[] = [
     id: 'prod-6',
     name: 'Pantalón Drill BECAMS Verde Oliva',
     description: 'Pantalón en tela drill color verde oliva militar, algodón de alto gramaje con corte recto clásico y costuras reforzadas para uso diario.',
-    price: 35.00,
+    price: 37.00,
     category: 'Pantalones Drill',
-    image: '/assets/aistudio/Screenshot_2026-12-03-11-22-53-544_com.zhiliaoapp.musically_685e901b.jpg',
+    image: '/assets/aistudio/Polish_20261219_193731032_69c49476.jpg',
     images: [
-      '/assets/aistudio/Screenshot_2026-12-03-11-22-53-544_com.zhiliaoapp.musically_685e901b.jpg',
+      '/assets/aistudio/Polish_20261219_193731032_69c49476.jpg',
       '/assets/aistudio/IMG_20261203_134839_df6ae671.jpg'
     ],
     sizes: ['28', '30', '32', '34', '36', '38'],
