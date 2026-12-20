@@ -419,9 +419,14 @@ export default function App() {
             </button>
 
             <a
-              href="tel:600100200"
-              aria-label="Soporte telefónico"
-              title="Soporte: 600 100 200"
+              id="header-btn-support-whatsapp"
+              href={`https://api.whatsapp.com/send/?phone=51922421401&text=${encodeURIComponent(
+                'Hola BECAMS, necesito ayuda o soporte con una consulta sobre los pantalones en tela drill.'
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Soporte por WhatsApp"
+              title="Soporte por WhatsApp: +51 922 421 401"
               className="hidden sm:inline-flex p-1 hover:text-zinc-600 transition-colors"
             >
               <Headphones className="w-5 h-5 stroke-[1.75]" />
