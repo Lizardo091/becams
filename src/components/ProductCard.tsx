@@ -34,10 +34,7 @@ export default function ProductCard({ product, onViewDetails, onAddToCart, isFav
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.stopPropagation();
-    // Quick add uses the first available size and color
-    const defaultSize = product.sizes[0];
-    const defaultColor = product.colors[0];
-    onAddToCart(product, defaultSize, defaultColor);
+    onViewDetails(product);
   };
 
   return (
@@ -107,7 +104,7 @@ export default function ProductCard({ product, onViewDetails, onAddToCart, isFav
             type="button"
             onClick={handleQuickAdd}
             className="p-3 bg-white text-zinc-900 rounded-full shadow-lg hover:bg-zinc-950 hover:text-white transition-colors duration-200"
-            title="Agregar al carrito"
+            title="Elegir modelo y talla"
           >
             <ShoppingBag className="w-5 h-5" />
           </button>
@@ -117,7 +114,7 @@ export default function ProductCard({ product, onViewDetails, onAddToCart, isFav
       {/* Product Info */}
       <div className="p-4 flex flex-col flex-1">
         <span className="text-xs text-zinc-400 font-medium uppercase tracking-wider mb-1">
-          {product.category}
+          {product.category} · Clásico / Semipitillo
         </span>
         
         <h3 className="text-zinc-800 font-medium text-sm sm:text-base group-hover:text-zinc-950 transition-colors line-clamp-1">

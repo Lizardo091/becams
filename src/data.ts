@@ -1,6 +1,11 @@
-import { Product, ProductReview } from './types';
+import { PantModel, Product, ProductReview } from './types';
 
 export const CATEGORIES = ['Todos', 'Pantalones Drill'] as const;
+
+export const PANT_MODELS: { id: PantModel; label: string; subtitle: string }[] = [
+  { id: 'Clásico', label: 'Clásico', subtitle: 'Corte recto tradicional' },
+  { id: 'Semipitillo', label: 'Semipitillo', subtitle: 'Entalle semi ajustado' },
+];
 
 export function getSizePricing(size: string, totalUnits = 1): {
   price: number;

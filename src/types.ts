@@ -1,4 +1,5 @@
 export type Category = 'Todos' | 'Pantalones Drill';
+export type PantModel = 'Clásico' | 'Semipitillo';
 
 export interface Product {
   id: string;
@@ -20,10 +21,12 @@ export interface CartItem {
   quantity: number;
   selectedSize: string;
   selectedColor: { name: string; class: string };
+  selectedModel?: PantModel;
 }
 
 export interface ShippingDetails {
   fullName: string;
+  dni: string;
   phone: string;
   shippingAgency: string;
   customAgency: string;

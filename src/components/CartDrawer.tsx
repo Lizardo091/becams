@@ -30,6 +30,10 @@ const COLOR_ORDER = ['Negro', 'Blanco', 'Marrón', 'Gris', 'Beige', 'Verde'];
 export const getShortColorName = (colorName: string): string =>
   SHORT_COLOR_MAP[colorName] || colorName.split(' ')[0] || colorName;
 
+export const getItemModel = (item: CartItem): string => item.selectedModel || 'Clásico';
+
+const MODEL_ORDER = ['Clásico', 'Semipitillo'];
+
 export const sortCartItems = (items: CartItem[]): CartItem[] => {
   return items.slice().sort((a, b) => {
     const colorA = getShortColorName(a.selectedColor.name);
@@ -44,6 +48,15 @@ export const sortCartItems = (items: CartItem[]): CartItem[] => {
       return colorA.localeCompare(colorB);
     }
 
+    const modelA = getItemModel(a);
+    const modelB = getItemModel(b);
+    if (modelA !== modelB) {
+      const mIdxA = MODEL_ORDER.indexOf(modelA);
+      const mIdxB = MODEL_ORDER.indexOf(modelB);
+      if (mIdxA !== -1 && mIdxB !== -1) return mIdxA - mIdxB;
+      return modelA.localeCompare(modelB);
+    }
+
     const sizeA = Number(a.selectedSize);
     const sizeB = Number(b.selectedSize);
     if (!Number.isNaN(sizeA) && !Number.isNaN(sizeB)) {
@@ -54,7 +67,7 @@ export const sortCartItems = (items: CartItem[]): CartItem[] => {
 };
 
 export const getCartItemKey = (item: CartItem) =>
-  `${item.product.id}__${item.selectedSize}__${item.selectedColor.name}`;
+  `${item.product.id}__${getItemModel(item)}__${item.selectedSize}__${item.selectedColor.name}`;
 
 export default function CartDrawer({
   isOpen,
@@ -261,7 +274,7 @@ export default function CartDrawer({
                       </span>
                     </div>
                     <span className="text-[11px] font-semibold text-zinc-500 tabular-nums">
-                      {colorGroupCount} {colorGroupCount === 1 ? 'talla' : 'tallas'}
+                      {colorGroupCount} {colorGroupCount === 1 ? 'opción' : 'opciones'}
                     </span>
                   </div>
                 )}
@@ -319,15 +332,24 @@ export default function CartDrawer({
                     </button>
 
                     {/* Prominent Bottom Size Pill */}
-                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-zinc-950/90 backdrop-blur-xs text-white text-xs font-extrabold tracking-wide whitespace-nowrap shadow-md border border-white/20 tabular-nums">
-                      Talla {item.selectedSize}
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-zinc-950/90 backdrop-blur-xs text-white text-[11px] font-extrabold tracking-wide whitespace-nowrap shadow-md border border-white/20 tabular-nums">
+                      Talla {item.selectedSize} · {getItemModel(item)}
                     </div>
                   </div>
 
-                  {/* Highlighted Size & Color Line */}
-                  <div className="mt-2.5 flex items-center justify-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-md bg-zinc-950 text-white text-sm font-extrabold tracking-wide tabular-nums">
+                  {/* Highlighted Size, Model & Color Line */}
+                  <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
+                    <span className="px-2 py-0.5 rounded-md bg-zinc-950 text-white text-xs font-extrabold tracking-wide tabular-nums">
                       Talla {item.selectedSize}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-bold border ${
+                        getItemModel(item) === 'Semipitillo'
+                          ? 'bg-[#641b1f]/10 text-[#641b1f] border-[#641b1f]/25'
+                          : 'bg-zinc-100 text-zinc-800 border-zinc-300'
+                      }`}
+                    >
+                      {getItemModel(item)}
                     </span>
                     <span className="text-xs font-semibold text-zinc-600">
                       {shortColor}

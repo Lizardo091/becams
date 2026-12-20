@@ -11,6 +11,7 @@ import {
   User,
   Phone,
   FileText,
+  IdCard,
 } from 'lucide-react';
 import { CartItem, ShippingDetails } from '../types';
 import { formatPEN, getSizePricing } from '../data';
@@ -22,7 +23,7 @@ interface CheckoutModalProps {
   onClearCart: () => void;
 }
 
-const WHATSAPP_NUMBER = '51954146357';
+const WHATSAPP_NUMBER = '51922421401';
 
 const SHIPPING_AGENCIES = [
   { id: 'Shalom', label: 'Shalom' },
@@ -44,6 +45,7 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
   const [step, setStep] = useState<1 | 2>(1);
   const [formData, setFormData] = useState<ShippingDetails>({
     fullName: '',
+    dni: '',
     phone: '',
     shippingAgency: 'Shalom',
     customAgency: '',
@@ -83,6 +85,9 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
     const getShortColor = (colorName: string) =>
       shortColorMap[colorName] || colorName.split(' ')[0] || colorName;
 
+    const modelOrder = ['Clásico', 'Semipitillo'];
+    const getModel = (item: CartItem) => item.selectedModel || 'Clásico';
+
     const groupedByColor = new Map<string, { colorClass: string; items: CartItem[] }>();
     cartItems.forEach((item) => {
       const shortColor = getShortColor(item.selectedColor.name);
@@ -90,14 +95,17 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
         colorClass: item.selectedColor.class,
         items: [],
       };
-      const sameSizeIdx = group.items.findIndex((i) => i.selectedSize === item.selectedSize);
-      if (sameSizeIdx > -1) {
-        group.items[sameSizeIdx] = {
-          ...group.items[sameSizeIdx],
-          quantity: group.items[sameSizeIdx].quantity + item.quantity,
+      const itemModel = getModel(item);
+      const sameIdx = group.items.findIndex(
+        (i) => i.selectedSize === item.selectedSize && getModel(i) === itemModel
+      );
+      if (sameIdx > -1) {
+        group.items[sameIdx] = {
+          ...group.items[sameIdx],
+          quantity: group.items[sameIdx].quantity + item.quantity,
         };
       } else {
-        group.items.push(item);
+        group.items.push({ ...item, selectedModel: item.selectedModel || 'Clásico' });
       }
       groupedByColor.set(shortColor, group);
     });
@@ -114,6 +122,14 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
     return sortedColors.map((color) => {
       const group = groupedByColor.get(color)!;
       const sortedItems = group.items.slice().sort((a, b) => {
+        const modelA = getModel(a);
+        const modelB = getModel(b);
+        if (modelA !== modelB) {
+          const mIdxA = modelOrder.indexOf(modelA);
+          const mIdxB = modelOrder.indexOf(modelB);
+          if (mIdxA !== -1 && mIdxB !== -1) return mIdxA - mIdxB;
+          return modelA.localeCompare(modelB);
+        }
         const numA = Number(a.selectedSize);
         const numB = Number(b.selectedSize);
         if (!Number.isNaN(numA) && !Number.isNaN(numB)) return numA - numB;
@@ -142,7 +158,7 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
         const sizeLines = items
           .map(
             (item) =>
-              `  - ${item.quantity}x Talla ${item.selectedSize} – ${formatPEN(
+              `  - ${item.quantity}x Talla ${item.selectedSize} · ${item.selectedModel || 'Clásico'} – ${formatPEN(
                 getSizePricing(item.selectedSize, pricingUnits).price * item.quantity
               )}`
           )
@@ -160,6 +176,7 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
       '',
       '*📍 Datos de Envío:*',
       `• *Cliente:* ${formData.fullName.trim() || 'Por confirmar'}`,
+      `• *DNI:* ${formData.dni.trim() || 'Por confirmar'}`,
       ...(formData.phone.trim() ? [`• *Celular:* ${formData.phone.trim()}`] : []),
       `• *Agencia:* ${agencyDisplay}`,
       `• *Destino:* ${formData.destination.trim() || 'Por confirmar'}`,
@@ -173,7 +190,7 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
     ];
 
     return lines.join('\n');
-  }, [groupedOrders, ticketCode, formData.fullName, formData.phone, formData.destination, formData.notes, agencyDisplay, total, totalQty, pricingUnits, isBulkApplied]);
+  }, [groupedOrders, ticketCode, formData.fullName, formData.dni, formData.phone, formData.destination, formData.notes, agencyDisplay, total, totalQty, pricingUnits, isBulkApplied]);
 
   if (!isOpen) return null;
 
@@ -181,7 +198,12 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    const formattedValue = name === 'phone' ? value.replace(/[^\d+\s-]/g, '').slice(0, 15) : value;
+    let formattedValue = value;
+    if (name === 'phone') {
+      formattedValue = value.replace(/[^\d+\s-]/g, '').slice(0, 15);
+    } else if (name === 'dni') {
+      formattedValue = value.replace(/\D/g, '').slice(0, 15);
+    }
 
     setFormData((prev) => ({ ...prev, [name]: formattedValue }));
     if (formErrors[name as keyof ShippingDetails]) {
@@ -200,6 +222,11 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
     const errors: Partial<Record<keyof ShippingDetails, string>> = {};
     if (!formData.fullName.trim()) {
       errors.fullName = 'Ingresa el nombre completo del destinatario';
+    }
+    if (!formData.dni.trim()) {
+      errors.dni = 'Ingresa el número de DNI';
+    } else if (!/^\d{8,15}$/.test(formData.dni.trim())) {
+      errors.dni = 'El DNI debe tener entre 8 y 15 dígitos';
     }
     if (formData.shippingAgency === 'Otra' && !formData.customAgency.trim()) {
       errors.customAgency = 'Especifica el nombre de la agencia de envío';
@@ -239,6 +266,7 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
     setStep(1);
     setFormData({
       fullName: '',
+      dni: '',
       phone: '',
       shippingAgency: 'Shalom',
       customAgency: '',
@@ -353,27 +381,51 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                   Datos de Envío
                 </h3>
 
+                {/* Cliente */}
+                <div>
+                  <label htmlFor="input-fullname" className="block text-xs font-semibold text-zinc-700 mb-1">
+                    Cliente (Nombre completo) *
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="input-fullname"
+                      type="text"
+                      name="fullName"
+                      value={formData.fullName}
+                      onChange={handleInputChange}
+                      placeholder="Ej. Juan Pérez"
+                      className={`w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
+                        formErrors.fullName ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
+                      }`}
+                    />
+                    <User className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
+                  </div>
+                  {formErrors.fullName && <p className="text-red-500 text-[11px] mt-1">{formErrors.fullName}</p>}
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Cliente */}
+                  {/* DNI */}
                   <div>
-                    <label htmlFor="input-fullname" className="block text-xs font-semibold text-zinc-700 mb-1">
-                      Cliente (Nombre completo) *
+                    <label htmlFor="input-dni" className="block text-xs font-semibold text-zinc-700 mb-1">
+                      DNI *
                     </label>
                     <div className="relative">
                       <input
-                        id="input-fullname"
+                        id="input-dni"
                         type="text"
-                        name="fullName"
-                        value={formData.fullName}
+                        inputMode="numeric"
+                        name="dni"
+                        maxLength={15}
+                        value={formData.dni}
                         onChange={handleInputChange}
-                        placeholder="Ej. Juan Pérez"
-                        className={`w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
-                          formErrors.fullName ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
+                        placeholder="Ej. 74125896"
+                        className={`w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all tabular-nums ${
+                          formErrors.dni ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
                         }`}
                       />
-                      <User className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
+                      <IdCard className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
                     </div>
-                    {formErrors.fullName && <p className="text-red-500 text-[11px] mt-1">{formErrors.fullName}</p>}
+                    {formErrors.dni && <p className="text-red-500 text-[11px] mt-1">{formErrors.dni}</p>}
                   </div>
 
                   {/* Celular / WhatsApp del cliente */}
@@ -388,7 +440,7 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                         name="phone"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        placeholder="Ej. 954146357"
+                        placeholder="Ej. 922421401"
                         className={`w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all ${
                           formErrors.phone ? 'border-red-500 focus:ring-red-400' : 'border-zinc-200'
                         }`}
@@ -479,7 +531,7 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                       name="notes"
                       value={formData.notes}
                       onChange={handleInputChange}
-                      placeholder="Ej. Recojo con DNI, horario de tarde, etc."
+                      placeholder="Ej. Horario de tarde, dejar en recepción, etc."
                       className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-zinc-200 bg-white text-zinc-800 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-950 transition-all"
                     />
                     <FileText className="w-4 h-4 text-zinc-400 absolute left-3 top-3" />
@@ -548,21 +600,25 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                     <span className="font-semibold text-zinc-900">{formData.fullName}</span>
                   </div>
                   <div>
+                    <span className="text-zinc-400 block text-[11px]">DNI</span>
+                    <span className="font-semibold text-zinc-900 tabular-nums">{formData.dni}</span>
+                  </div>
+                  <div>
                     <span className="text-zinc-400 block text-[11px]">Agencia de envío</span>
                     <span className="font-semibold text-zinc-900">{agencyDisplay}</span>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <span className="text-zinc-400 block text-[11px]">Destino / Sede</span>
-                    <span className="font-semibold text-zinc-900">{formData.destination}</span>
                   </div>
                   {formData.phone.trim() && (
                     <div>
                       <span className="text-zinc-400 block text-[11px]">Celular</span>
-                      <span className="font-semibold text-zinc-900">{formData.phone}</span>
+                      <span className="font-semibold text-zinc-900 tabular-nums">{formData.phone}</span>
                     </div>
                   )}
+                  <div className="sm:col-span-2">
+                    <span className="text-zinc-400 block text-[11px]">Destino / Sede</span>
+                    <span className="font-semibold text-zinc-900">{formData.destination}</span>
+                  </div>
                   {formData.notes.trim() && (
-                    <div>
+                    <div className="sm:col-span-2">
                       <span className="text-zinc-400 block text-[11px]">Referencia</span>
                       <span className="font-semibold text-zinc-900">{formData.notes}</span>
                     </div>
@@ -582,19 +638,33 @@ export default function CheckoutModal({ isOpen, onClose, cartItems, onClearCart 
                           <span className="text-xs font-bold text-zinc-900">{color}</span>
                         </div>
                         <div className="pl-5 space-y-1">
-                          {items.map((item) => (
-                            <div
-                              key={`${color}-${item.selectedSize}`}
-                              className="flex items-center justify-between text-xs text-zinc-600 tabular-nums"
-                            >
-                              <span>
-                                {item.quantity}x Talla <strong className="text-zinc-900">{item.selectedSize}</strong>
-                              </span>
-                              <span className="font-semibold text-zinc-900">
-                                {formatPEN(getSizePricing(item.selectedSize, pricingUnits).price * item.quantity)}
-                              </span>
-                            </div>
-                          ))}
+                          {items.map((item) => {
+                            const model = item.selectedModel || 'Clásico';
+                            return (
+                              <div
+                                key={`${color}-${model}-${item.selectedSize}`}
+                                className="flex items-center justify-between text-xs text-zinc-600 tabular-nums gap-2"
+                              >
+                                <span className="flex items-center gap-1.5 flex-wrap">
+                                  <span>
+                                    {item.quantity}x Talla <strong className="text-zinc-900">{item.selectedSize}</strong>
+                                  </span>
+                                  <span
+                                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${
+                                      model === 'Semipitillo'
+                                        ? 'bg-[#641b1f]/10 text-[#641b1f] border-[#641b1f]/20'
+                                        : 'bg-zinc-100 text-zinc-700 border-zinc-200'
+                                    }`}
+                                  >
+                                    {model}
+                                  </span>
+                                </span>
+                                <span className="font-semibold text-zinc-900 shrink-0">
+                                  {formatPEN(getSizePricing(item.selectedSize, pricingUnits).price * item.quantity)}
+                                </span>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     ))}

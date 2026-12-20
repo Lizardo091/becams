@@ -19,8 +19,8 @@ import {
   Maximize2,
   X
 } from 'lucide-react';
-import { Product, ProductReview } from '../types';
-import { formatPEN, getSizePricing } from '../data';
+import { PantModel, Product, ProductReview } from '../types';
+import { formatPEN, getSizePricing, PANT_MODELS } from '../data';
 
 interface ProductDetailPageProps {
   product: Product;
@@ -31,8 +31,8 @@ interface ProductDetailPageProps {
   cartCount?: number;
   onBack: () => void;
   onSelectProduct: (product: Product) => void;
-  onAddToCart: (product: Product, size: string, color: { name: string; class: string }, quantity?: number) => void;
-  onBuyNow: (product: Product, size: string, color: { name: string; class: string }, quantity: number) => void;
+  onAddToCart: (product: Product, size: string, color: { name: string; class: string }, quantity?: number, model?: PantModel) => void;
+  onBuyNow: (product: Product, size: string, color: { name: string; class: string }, quantity: number, model?: PantModel) => void;
   onToggleFavorite: (productId: string) => void;
   onAddReview: (review: Omit<ProductReview, 'id' | 'date' | 'helpfulCount' | 'verified'>) => void;
   onToggleHelpful: (reviewId: string) => void;
@@ -62,6 +62,7 @@ export default function ProductDetailPage({
   onAddReview,
   onToggleHelpful,
 }: ProductDetailPageProps) {
+  const [selectedModel, setSelectedModel] = useState<PantModel>('Clásico');
   const [selectedSize, setSelectedSize] = useState<string>(product.sizes[0] || '28');
   const [selectedColor, setSelectedColor] = useState<{ name: string; class: string }>(
     product.colors[0] || { name: 'Negro', class: 'bg-zinc-900' }
@@ -96,6 +97,7 @@ export default function ProductDetailPage({
 
   // Reset product selections when switching garments
   useEffect(() => {
+    setSelectedModel('Clásico');
     setSelectedSize(product.sizes[0] || '28');
     setSelectedColor(product.colors[0] || { name: 'Negro', class: 'bg-zinc-900' });
     setQuantity(1);
@@ -182,7 +184,7 @@ export default function ProductDetailPage({
   );
 
   const handleAdd = () => {
-    onAddToCart(product, selectedSize, selectedColor, quantity);
+    onAddToCart(product, selectedSize, selectedColor, quantity, selectedModel);
     setAddedMessage(true);
     setTimeout(() => setAddedMessage(false), 2500);
   };
@@ -513,7 +515,44 @@ export default function ProductDetailPage({
               {product.description}
             </p>
 
-            {/* Color Variants Switcher (all 5 BECAMS drill colors) */}
+            {/* Model Selector (Clásico vs Semipitillo) */}
+            <div>
+              <div className="flex items-center justify-between mb-2.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-zinc-700">
+                  Modelo: <span className="text-zinc-950 font-semibold normal-case">{selectedModel}</span>
+                </span>
+                <span className="text-xs text-zinc-400">2 cortes disponibles</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {PANT_MODELS.map((modelOption) => {
+                  const isActive = selectedModel === modelOption.id;
+                  return (
+                    <button
+                      key={modelOption.id}
+                      id={`btn-model-${modelOption.id.toLowerCase()}`}
+                      type="button"
+                      onClick={() => setSelectedModel(modelOption.id)}
+                      className={`p-3 rounded-xl border text-left transition-all ${
+                        isActive
+                          ? 'border-zinc-950 bg-zinc-950 text-white shadow-xs'
+                          : 'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400'
+                      }`}
+                    >
+                      <span className="block text-sm font-bold leading-tight">{modelOption.label}</span>
+                      <span
+                        className={`block text-[11px] mt-0.5 ${
+                          isActive ? 'text-zinc-300' : 'text-zinc-500'
+                        }`}
+                      >
+                        {modelOption.subtitle}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Color Variants Switcher (all 6 BECAMS drill colors) */}
             <div>
               <div className="flex items-center justify-between mb-2.5">
                 <span className="text-xs font-bold uppercase tracking-wider text-zinc-700">
@@ -653,10 +692,10 @@ export default function ProductDetailPage({
               <button
                 id="btn-pdp-buy-now"
                 type="button"
-                onClick={() => onBuyNow(product, selectedSize, selectedColor, quantity)}
+                onClick={() => onBuyNow(product, selectedSize, selectedColor, quantity, selectedModel)}
                 className="w-full h-11 bg-[#641b1f] hover:bg-[#501417] text-white font-semibold text-sm rounded-xl transition-colors shadow-xs"
               >
-                Comprar ahora
+                Comprar ahora ({selectedModel})
               </button>
 
               {addedMessage && (

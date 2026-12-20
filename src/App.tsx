@@ -16,7 +16,7 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { PRODUCTS, CATEGORIES, INITIAL_REVIEWS } from './data';
-import { Product, CartItem, Category, ProductReview } from './types';
+import { Product, CartItem, Category, PantModel, ProductReview } from './types';
 import ProductCard from './components/ProductCard';
 import ProductDetailPage from './components/ProductDetailPage';
 import CartDrawer, { getCartItemKey, sortCartItems } from './components/CartDrawer';
@@ -53,7 +53,12 @@ export default function App() {
     const savedCart = localStorage.getItem('becams_cart');
     if (savedCart) {
       try {
-        setCartItems(sortCartItems(JSON.parse(savedCart)));
+        const parsedCart: CartItem[] = JSON.parse(savedCart);
+        const normalized = parsedCart.map((item) => ({
+          ...item,
+          selectedModel: item.selectedModel || 'Clásico',
+        }));
+        setCartItems(sortCartItems(normalized));
       } catch (e) {
         console.error('Error loading cart from localStorage', e);
       }
@@ -119,13 +124,15 @@ export default function App() {
     product: Product,
     size: string,
     color: { name: string; class: string },
-    quantity = 1
+    quantity = 1,
+    model: PantModel = 'Clásico'
   ) => {
     const newItem: CartItem = {
       product,
       quantity,
       selectedSize: size,
-      selectedColor: color
+      selectedColor: color,
+      selectedModel: model,
     };
     const itemKey = getCartItemKey(newItem);
     setUnselectedKeys((prev) => prev.filter((k) => k !== itemKey));
@@ -134,13 +141,15 @@ export default function App() {
       (item) =>
         item.product.id === product.id &&
         item.selectedSize === size &&
-        item.selectedColor.name === color.name
+        item.selectedColor.name === color.name &&
+        (item.selectedModel || 'Clásico') === model
     );
 
     if (existingIndex > -1) {
       const updatedCart = [...cartItems];
       updatedCart[existingIndex] = {
         ...updatedCart[existingIndex],
+        selectedModel: model,
         quantity: updatedCart[existingIndex].quantity + quantity,
       };
       saveCartToLocalStorage(updatedCart);
@@ -154,9 +163,10 @@ export default function App() {
     product: Product,
     size: string,
     color: { name: string; class: string },
-    quantity = 1
+    quantity = 1,
+    model: PantModel = 'Clásico'
   ) => {
-    const addedKey = addItemToCartState(product, size, color, quantity);
+    const addedKey = addItemToCartState(product, size, color, quantity, model);
     setLastAddedInfo({ key: addedKey, timestamp: Date.now() });
     setIsCartOpen(true);
   };
@@ -165,9 +175,10 @@ export default function App() {
     product: Product,
     size: string,
     color: { name: string; class: string },
-    quantity: number
+    quantity: number,
+    model: PantModel = 'Clásico'
   ) => {
-    addItemToCartState(product, size, color, quantity);
+    addItemToCartState(product, size, color, quantity, model);
     setIsCartOpen(false);
     setIsCheckoutOpen(true);
   };
@@ -526,7 +537,7 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <a
                   id="hero-btn-whatsapp"
-                  href={`https://api.whatsapp.com/send/?phone=51954146357&text=${encodeURIComponent(
+                  href={`https://api.whatsapp.com/send/?phone=51922421401&text=${encodeURIComponent(
                     'Hola BECAMS, quisiera consultar sobre los pantalones en tela drill de la Campaña Navideña (tallas, colores y envíos).'
                   )}`}
                   target="_blank"
